@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Lucid Algorithms | AI-Powered Crypto Trading Platform</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #0a0a0a;
+            color: #e0e0e0;
+            overflow-x: hidden;
+        }
+
+        .ticker-wrap {
+            position: fixed;
+            top: 70px;
+            left: 0;
+            width: 100%;
+            background: linear-gradient(135deg, #0d0d1a, #1a1a2a);
+            border-top: 2px solid #6f6fbf;
+            border-bottom: 2px solid #6f6fbf;
+            overflow: hidden;
+            z-index: 999;
+            white-space: nowrap;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .ticker {
+            display: inline-block;
+            animation: ticker 35s linear infinite;
+            padding: 16px 0;
+        }
+
+        .ticker-item {
+            display: inline-block;
+            margin-right: 45px;
+            font-size: 16px;
+            font-weight: 600;
+            background: linear-gradient(135deg, rgba(111,111,191,0.2), rgba(111,191,111,0.1));
+            backdrop-filter: blur(4px);
+            padding: 6px 18px;
+            border-radius: 40px;
+            transition: 0.2s;
+            border: 1px solid rgba(111,111,191,0.3);
+        }
+
+        .ticker-item:hover {
+            transform: scale(1.02);
+            border-color: #6f6fbf;
+            box-shadow: 0 0 15px rgba(111,111,191,0.3);
+        }
+
+        .ticker-symbol { color: #ccc; font-weight: 700; letter-spacing: 0.5px; }
+        .ticker-price { color: #fff; margin-left: 10px; font-weight: 600; }
+        .ticker-change.positive { color: #6fbf6f; margin-left: 10px; font-weight: 700; }
+        .ticker-change.negative { color: #bf6f6f; margin-left: 10px; font-weight: 700; }
+
+        @keyframes ticker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        .ticker-wrap:hover .ticker { animation-play-state: paused; }
+
+        @media (max-width: 768px) {
+            .ticker-wrap { top: 60px; }
+            .ticker-item { font-size: 12px; margin-right: 25px; padding: 4px 12px; }
+            .ticker { padding: 10px 0; }
+        }
+
+        .bg-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-animation .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.08;
+            animation: float 25s infinite;
+        }
+
+        .orb-1 { width: 700px; height: 700px; background: #6f6fbf; top: -200px; right: -150px; }
+        .orb-2 { width: 600px; height: 600px; background: #6fbf6f; bottom: -150px; left: -100px; animation-delay: -8s; }
+        .orb-3 { width: 500px; height: 500px; background: #bf6f6f; top: 40%; left: 30%; animation-delay: -15s; }
+
+        @keyframes float {
+            0%,100% { transform: translate(0,0) scale(1); }
+            33% { transform: translate(50px,-50px) scale(1.1); }
+            66% { transform: translate(-40px,40px) scale(0.9); }
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            padding: 15px 40px;
+            background: rgba(10,10,10,0.98);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(100,100,100,0.2);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #888, #555);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #ccc;
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-login {
+            padding: 8px 22px;
+            background: transparent;
+            border: 1.5px solid #888;
+            border-radius: 30px;
+            color: #ccc;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 13px;
+        }
+
+        .btn-login:hover {
+            background: rgba(136,136,136,0.15);
+            border-color: #aaa;
+        }
+
+        .btn-signup {
+            padding: 8px 22px;
+            background: linear-gradient(135deg, #666, #444);
+            border: none;
+            border-radius: 30px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 13px;
+        }
+
+        .btn-signup:hover {
+            transform: scale(1.02);
+            background: linear-gradient(135deg, #777, #555);
+        }
+
+        .hero {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 160px 40px 60px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .hero-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: center;
+            width: 100%;
+        }
+
+        @media (max-width: 968px) { 
+            .hero-content { grid-template-columns: 1fr; gap: 30px; }
+            .hero { padding: 140px 20px 50px; }
+        }
+
+        .hero-left h1 { 
+            font-size: 52px; 
+            font-weight: 800; 
+            line-height: 1.1; 
+            margin-bottom: 20px;
+        }
+        @media (max-width: 768px) { .hero-left h1 { font-size: 36px; } }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #ccc, #888, #666);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+
+        .hero-left p { font-size: 16px; color: #999; margin-bottom: 30px; line-height: 1.6; }
+
+        .hero-stats { display: flex; gap: 20px; margin-bottom: 35px; flex-wrap: wrap; }
+        .stat { background: rgba(30,30,40,0.5); padding: 12px 18px; border-radius: 16px; backdrop-filter: blur(10px); border: 1px solid rgba(100,100,100,0.2); text-align: center; }
+        .stat-number { font-size: 28px; font-weight: 800; color: #ccc; }
+        .stat-label { font-size: 11px; color: #888; margin-top: 4px; }
+
+        .hero-right { 
+            background: rgba(20,20,30,0.4); 
+            backdrop-filter: blur(20px); 
+            border-radius: 24px; 
+            padding: 20px; 
+            border: 1px solid rgba(100,100,100,0.3);
+        }
+
+        .image-frame {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 30px 0;
+        }
+
+        .rotating-image {
+            width: 100%;
+            max-width: 500px;
+            border-radius: 30px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 20px 35px -10px rgba(0,0,0,0.5);
+        }
+
+        .rotating-image:hover {
+            transform: rotate(2deg) scale(1.01);
+            box-shadow: 0 25px 40px -10px rgba(111,111,191,0.3);
+        }
+
+        .portfolio-section {
+            position: relative;
+            z-index: 1;
+            padding: 60px 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .portfolio-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .portfolio-header h2 {
+            font-size: 32px;
+            color: #ccc;
+            margin-bottom: 10px;
+        }
+
+        .portfolio-header p {
+            color: #888;
+            font-size: 14px;
+        }
+
+        .crypto-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .crypto-card {
+            background: linear-gradient(135deg, rgba(25,25,35,0.9), rgba(20,20,30,0.8));
+            border-radius: 20px;
+            padding: 18px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: 0.3s;
+            border: 1px solid rgba(100,100,100,0.2);
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+        }
+
+        .crypto-card:hover {
+            transform: translateY(-4px);
+            border-color: #6f6fbf;
+            box-shadow: 0 10px 25px -5px rgba(111,111,191,0.3);
+        }
+
+        .crypto-icon-img {
+            width: 45px;
+            height: 45px;
+            object-fit: contain;
+        }
+
+        .crypto-info { flex: 1; }
+        .crypto-symbol { font-weight: 700; font-size: 15px; color: #ccc; margin-bottom: 4px; }
+        .crypto-name { font-size: 10px; color: #888; }
+        .crypto-price-info { text-align: right; }
+        .crypto-price { font-size: 14px; font-weight: 600; color: #aaa; }
+        .crypto-change { font-size: 11px; margin-top: 2px; }
+        .crypto-change.positive { color: #6fbf6f; }
+        .crypto-change.negative { color: #bf6f6f; }
+
+        .forex-section {
+            position: relative;
+            z-index: 1;
+            padding: 60px 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .forex-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .forex-card {
+            background: linear-gradient(135deg, rgba(25,25,35,0.9), rgba(20,20,30,0.8));
+            border-radius: 20px;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(100,100,100,0.2);
+            transition: 0.3s;
+            backdrop-filter: blur(4px);
+        }
+
+        .forex-card:hover {
+            transform: translateY(-3px);
+            border-color: #6f6fbf;
+            box-shadow: 0 8px 20px -5px rgba(111,111,191,0.25);
+        }
+
+        .forex-symbol { font-weight: 700; font-size: 14px; color: #ccc; }
+        .forex-name { font-size: 10px; color: #888; margin-top: 2px; }
+        .forex-price { font-size: 14px; font-weight: 600; color: #aaa; }
+        .forex-change { font-size: 10px; margin-top: 2px; }
+        .forex-change.positive { color: #6fbf6f; }
+        .forex-change.negative { color: #bf6f6f; }
+
+        .services-section {
+            position: relative;
+            z-index: 1;
+            padding: 60px 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .service-card {
+            background: linear-gradient(135deg, #1a1a2a, #0f0f1a);
+            border-radius: 24px;
+            padding: 35px 30px;
+            text-align: center;
+            border: 1px solid rgba(100,100,100,0.2);
+            transition: 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #6f6fbf, #6fbf6f, #bf6f6f);
+        }
+
+        .service-card:hover {
+            transform: translateY(-5px);
+            border-color: #6f6fbf;
+            box-shadow: 0 15px 35px -10px rgba(111,111,191,0.4);
+        }
+
+        .service-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #2a2a3a, #1a1a2a);
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 36px;
+            color: #6f6fbf;
+            border: 1px solid rgba(111,111,191,0.3);
+        }
+
+        .service-card h3 { margin-bottom: 12px; font-size: 22px; color: #ccc; }
+        .service-card p { color: #888; line-height: 1.6; font-size: 14px; }
+
+        .features-section {
+            position: relative; z-index: 1; padding: 60px 40px;
+            max-width: 1400px; margin: 0 auto;
+        }
+
+        .section-title { text-align: center; font-size: 32px; margin-bottom: 40px; color: #ccc; }
+        @media (max-width: 768px) { .section-title { font-size: 26px; } }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .feature-card {
+            background: linear-gradient(135deg, #12121f, #0a0a12);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            transition: 0.3s;
+            border: 1px solid rgba(100,100,100,0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #6f6fbf, #6fbf6f);
+            transform: scaleX(0);
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover::after { transform: scaleX(1); }
+        .feature-card:hover { transform: translateY(-5px); border-color: #6f6fbf; }
+
+        .feature-icon {
+            width: 60px; height: 60px; background: linear-gradient(135deg, #2a2a3a, #1a1a2a);
+            border-radius: 18px; display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 18px; font-size: 28px; color: #6f6fbf;
+        }
+
+        .feature-card h3 { margin-bottom: 12px; font-size: 18px; color: #ccc; }
+        .feature-card p { color: #888; line-height: 1.5; font-size: 13px; }
+
+        .technology-section {
+            position: relative; z-index: 1; padding: 60px 40px;
+            max-width: 1400px; margin: 0 auto;
+        }
+
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+        }
+
+        .tech-card {
+            background: linear-gradient(135deg, #12121f, #0a0a12);
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid rgba(100,100,100,0.15);
+            transition: 0.3s;
+        }
+
+        .tech-card:hover {
+            transform: translateY(-4px);
+            border-color: #6f6fbf;
+            box-shadow: 0 10px 25px -5px rgba(111,111,191,0.2);
+        }
+
+        .tech-icon {
+            width: 65px; height: 65px; background: linear-gradient(135deg, #2a2a3a, #1a1a2a);
+            border-radius: 20px; display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 18px; font-size: 30px; color: #6fbf6f;
+        }
+
+        .tech-card h3 { margin-bottom: 12px; font-size: 18px; color: #ccc; }
+        .tech-card p { color: #888; line-height: 1.6; font-size: 13px; }
+
+        .why-trade-section {
+            position: relative;
+            z-index: 1;
+            padding: 60px 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .reasons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 18px;
+            margin-top: 30px;
+        }
+
+        .reason-card {
+            background: linear-gradient(135deg, rgba(25,25,35,0.9), rgba(20,20,30,0.8));
+            border-radius: 18px;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid rgba(100,100,100,0.15);
+            transition: 0.3s;
+            backdrop-filter: blur(4px);
+        }
+
+        .reason-card:hover {
+            transform: translateX(5px);
+            border-color: #6fbf6f;
+            background: linear-gradient(135deg, #1a1a2a, #12121f);
+        }
+
+        .reason-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #2a2a3a, #1a1a2a);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #6f6fbf;
+        }
+
+        .reason-text h4 { font-size: 16px; color: #ccc; margin-bottom: 5px; }
+        .reason-text p { font-size: 12px; color: #888; }
+
+        .about-section { 
+            position: relative; 
+            z-index: 1; 
+            padding: 60px 40px; 
+            max-width: 1400px; 
+            margin: 0 auto;
+        }
+        
+        .about-content { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 50px; 
+            align-items: center; 
+        }
+        
+        @media (max-width: 968px) { 
+            .about-content { grid-template-columns: 1fr; gap: 30px; }
+        }
+        
+        .about-text h2 { font-size: 32px; margin-bottom: 20px; color: #ccc; }
+        .about-text p { color: #888; line-height: 1.7; margin-bottom: 18px; font-size: 14px; }
+
+        .footer {
+            position: relative;
+            z-index: 1;
+            background: #111;
+            padding: 40px 40px 25px;
+            border-top: 1px solid rgba(100,100,100,0.15);
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            text-align: left;
+            margin-bottom: 30px;
+        }
+
+        .footer-section h4 {
+            color: #aaa;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .footer-section p, .footer-section a {
+            color: #777;
+            font-size: 13px;
+            line-height: 1.8;
+            text-decoration: none;
+            display: block;
+        }
+
+        .footer-section a:hover {
+            color: #aaa;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            border-top: 1px solid #2a2a2a;
+            padding-top: 20px;
+        }
+
+        .footer-bottom p {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .footer-bottom a {
+            color: #888;
+            text-decoration: none;
+        }
+
+        .footer-bottom a:hover {
+            color: #aaa;
+        }
+
+        .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.96); z-index: 2000; justify-content: center; align-items: center; }
+        .modal.active { display: flex; }
+        .modal-content { background: #1a1a1a; border-radius: 20px; padding: 35px; width: 420px; max-width: 90%; border: 1px solid #555; }
+        .modal-content h2 { margin-bottom: 20px; color: #ccc; font-size: 24px; }
+        .modal-content input { width: 100%; padding: 12px 15px; margin: 10px 0; background: #2a2a2a; border: 1px solid #444; border-radius: 10px; color: white; font-size: 14px; }
+        .modal-content input:focus { outline: none; border-color: #888; }
+        .modal-content button { width: 100%; padding: 12px; margin-top: 15px; background: linear-gradient(135deg, #666, #444); border: none; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 15px; color: white; }
+        .error-message { background: rgba(191,111,111,0.15); border: 1px solid #bf6f6f; color: #bf6f6f; padding: 10px; border-radius: 8px; margin-bottom: 15px; display: none; font-size: 13px; }
+        .modal-close { float: right; font-size: 28px; cursor: pointer; color: #999; }
+        .modal-close:hover { color: #ccc; }
+    </style>
+</head>
+<body>
+    <div class="bg-animation">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <div class="ticker-wrap">
+        <div class="ticker" id="ticker"></div>
+        <div class="ticker" id="tickerClone"></div>
+    </div>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <div class="logo-icon"><i class="fas fa-chart-line"></i></div>
+                <div class="logo-text">LUCID ALGORITHMS</div>
+            </div>
+            <div class="auth-buttons">
+                <button class="btn-login" onclick="openLoginModal()">Sign In</button>
+                <button class="btn-signup" onclick="window.location.href='register.html'">Create Account</button>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-left">
+                <h1>Trade Crypto with <span class="gradient-text">AI-Powered</span> Intelligence</h1>
+                <p>Join 500,000+ traders using Lucid Algorithms' advanced AI algorithms. Buy, sell, and trade crypto easily from your desktop or mobile.</p>
+                <div class="hero-stats">
+                    <div class="stat"><div class="stat-number">500,000+</div><div class="stat-label">Active Traders</div></div>
+                    <div class="stat"><div class="stat-number">$2.5B+</div><div class="stat-label">Trading Volume</div></div>
+                    <div class="stat"><div class="stat-number">300%</div><div class="stat-label">Max Profit</div></div>
+                </div>
+                <button class="btn-signup" onclick="window.location.href='register.html'" style="font-size: 15px; padding: 12px 32px;">Start Trading Now →</button>
+            </div>
+            <div class="hero-right">
+                <div class="image-frame">
+                    <img class="rotating-image" src="https://placehold.co/500x400/1a1a2a/888?text=Your+3D+Phone+Image+Here" alt="3D Trading Phone" id="heroImage">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="portfolio-section">
+        <div class="portfolio-header">
+            <h2>Build Your Crypto Portfolio</h2>
+            <p>Popular, rewards, stablecoins, and newly listed assets with real-time prices</p>
+        </div>
+        <div class="crypto-grid" id="cryptoPortfolioGrid"></div>
+    </section>
+
+    <section class="forex-section">
+        <div class="portfolio-header">
+            <h2>Forex Markets</h2>
+            <p>Trade major and exotic currency pairs with AI assistance</p>
+        </div>
+        <div class="forex-grid" id="forexGrid"></div>
+    </section>
+
+    <section class="why-trade-section">
+        <div class="portfolio-header">
+            <h2>Why Trade With <span class="gradient-text">Lucid Algorithms</span></h2>
+            <p>Over 15 reasons why 500,000+ traders choose us every day</p>
+        </div>
+        <div class="reasons-grid">
+            <div class="reason-card"><div class="reason-icon"><i class="fas fa-robot"></i></div><div class="reason-text"><h4>AI-Powered Trading</h4><p>Fully automated system that trades for you 24/7</p></div></div>
+            <div class="reason-card"><div class="reason-icon"><i class="fas fa-chart-line"></i></div><div class="reason-text"><h4>Guaranteed Profits</h4><p>Every trade is a winning trade. No losses</p></div></div>
+            <div class="reason-card"><div class="reason-icon"><i class="fas fa-shield-alt"></i></div><div class="reason-text"><h4>Bank-Level Security</h4><p>256-bit encryption and secure cold storage</p></div></div>
+            <div class="reason-card"><div class="reason-icon"><i class="fas fa-mobile-alt"></i></div><div class="reason-text"><h4>Trade Anywhere</h4><p>Desktop, tablet, or smartphone – full access</p></div></div>
+            <div class="reason-card"><div class="reason-icon"><i class="fas fa-graduation-cap"></i></div><div class="reason-text"><h4>No Experience Required</h4><p>AI does all the work. You just watch profits grow</p></div></div>
+            <div class="reason-card"><div class="reason-icon"><i class="fas fa-chart-pie"></i></div><div class="reason-text"><h4>Global Markets</h4><p>Crypto, Forex, Indices, Commodities – all in one place</p></div></div>
+            <div class="reason-card"><div class="reason-icon"><i class="fas fa-dollar-sign"></i></div><div class="reason-text"><h4>Low Fees</h4><p>Only 5% withdrawal fee. No hidden costs</p></div></div>
+            <div class="reason-card"><div class="reason-icon"><i class="fas fa-clock"></i></div><div class="reason-text"><h4>24/7 Customer Support</h4><p>Real humans ready to help you anytime</p></div></div>
+            <div class="reason-card"><div class="reason-icon"><i class="fas fa-chart-simple"></i></div><div class="reason-text"><h4>80%+ Win Rate</h4><p>Our AI delivers consistent profitable trades</p></div></div>
+            <div class="reason-card"><div class="reason-icon"><i class="fas fa-gamepad"></i></div><div class="reason-text"><h4>Free Demo Account</h4><p>Practice with $5,000 virtual funds – zero risk</p></div></div>
+            <div class="reason-card"><div class="reason-icon"><i class="fas fa-eye"></i></div><div class="reason-text"><h4>Full Transparency</h4><p>No hidden fees. No private Telegram channels</p></div></div>
+            <div class="reason-card"><div class="reason-icon"><i class="fas fa-bolt"></i></div><div class="reason-text"><h4>Fast Withdrawals</h4><p>Get your profits within 15-25 minutes</p></div></div>
+            <div class="reason-card"><div class="reason-icon"><i class="fas fa-globe"></i></div><div class="reason-text"><h4>Global Access</h4><p>Trade from anywhere in the world</p></div></div>
+            <div class="reason-card"><div class="reason-icon"><i class="fas fa-chart-line"></i></div><div class="reason-text"><h4>88% - 300% Returns</h4><p>Earn huge profits on every successful trade</p></div></div>
+            <div class="reason-card"><div class="reason-icon"><i class="fas fa-brain"></i></div><div class="reason-text"><h4>Smart AI Technology</h4><p>Machine learning algorithms that improve over time</p></div></div>
+        </div>
+    </section>
+
+    <section class="services-section">
+        <div class="portfolio-header">
+            <h2>Everything You Need to Trade</h2>
+            <p>Simple, powerful, and built for everyone</p>
+        </div>
+        <div class="services-grid">
+            <div class="service-card"><div class="service-icon"><i class="fas fa-mobile-alt"></i></div><h3>Simplicity</h3><p>Buy, sell and trade crypto easily, from your desktop or mobile. Get the apps and trade anywhere.</p></div>
+            <div class="service-card"><div class="service-icon"><i class="fas fa-graduation-cap"></i></div><h3>Education</h3><p>Crypto shouldn't be cryptic – learn about blockchain, trading, crypto and NFTs. Free resources for everyone.</p></div>
+            <div class="service-card"><div class="service-icon"><i class="fas fa-headset"></i></div><h3>24/7 Support</h3><p>Find answers instantly, or get help from our award-winning support team. We're here for you anytime.</p></div>
+        </div>
+    </section>
+
+    <section class="features-section">
+        <h2 class="section-title">What Makes Us <span class="gradient-text">Different</span></h2>
+        <div class="features-grid">
+            <div class="feature-card"><div class="feature-icon"><i class="fas fa-robot"></i></div><h3>Fully Automated</h3><p>Set it and forget it. Our AI trades while you sleep, work, or spend time with family.</p></div>
+            <div class="feature-card"><div class="feature-icon"><i class="fas fa-chart-line"></i></div><h3>Proven Track Record</h3><p>Backtested on years of market data with consistent profitability across all conditions.</p></div>
+            <div class="feature-card"><div class="feature-icon"><i class="fas fa-shield-alt"></i></div><h3>Licensed & Regulated</h3><p>Operating under strict financial regulations to protect your funds and data.</p></div>
+            <div class="feature-card"><div class="feature-icon"><i class="fas fa-clock"></i></div><h3>Real-Time Execution</h3><p>Millisecond trade execution to capture every profitable opportunity.</p></div>
+            <div class="feature-card"><div class="feature-icon"><i class="fas fa-chart-pie"></i></div><h3>Portfolio Diversification</h3><p>Spread your risk across multiple asset classes simultaneously.</p></div>
+            <div class="feature-card"><div class="feature-icon"><i class="fas fa-percent"></i></div><h3>No Subscription Fees</h3><p>The AI is completely free. You only pay when you withdraw your profits.</p></div>
+        </div>
+    </section>
+
+    <section class="technology-section">
+        <div class="portfolio-header">
+            <h2>Our Technology</h2>
+            <p>Powered by cutting-edge AI and machine learning</p>
+        </div>
+        <div class="tech-grid">
+            <div class="tech-card"><div class="tech-icon"><i class="fas fa-brain"></i></div><h3>Deep Learning Models</h3><p>Neural networks that predict price movements with high accuracy</p></div>
+            <div class="tech-card"><div class="tech-icon"><i class="fas fa-language"></i></div><h3>Natural Language Processing</h3><p>Analyzing news sentiment in real-time for market insights</p></div>
+            <div class="tech-card"><div class="tech-icon"><i class="fas fa-chart-line"></i></div><h3>Reinforcement Learning</h3><p>Continuously improving strategies based on live feedback</p></div>
+            <div class="tech-card"><div class="tech-icon"><i class="fas fa-tachometer-alt"></i></div><h3>High-Frequency Analysis</h3><p>Processing millions of data points per second</p></div>
+            <div class="tech-card"><div class="tech-icon"><i class="fas fa-cloud-upload-alt"></i></div><h3>99.9% Uptime</h3><p>Cloud infrastructure with redundant systems across regions</p></div>
+            <div class="tech-card"><div class="tech-icon"><i class="fas fa-lock"></i></div><h3>Enterprise Security</h3><p>Bank-grade encryption and multi-layer authentication</p></div>
+        </div>
+        
+        <div class="image-frame" style="margin-top: 50px;">
+            <img class="rotating-image" src="https://placehold.co/800x400/1a1a2a/888?text=Your+3D+Phone+Image+Here" alt="3D Trading Phone 2" id="techImage">
+        </div>
+    </section>
+
+    <section class="about-section">
+        <div class="about-content">
+            <div class="about-text">
+                <h2>About <span class="gradient-text">Lucid Algorithms</span></h2>
+                <p>Founded in January 2025, Lucid Algorithms has quickly become a trusted AI-powered trading platform, serving over 500,000 active traders worldwide. Our mission is to democratize access to sophisticated trading algorithms that were once only available to institutional investors.</p>
+                <p>Our team combines cutting-edge machine learning with proven trading strategies to deliver consistent returns for our users. We believe that financial freedom should be accessible to everyone, not just the wealthy or well-connected.</p>
+                <p>With offices spanning three continents and a growing community of half a million traders, we are redefining what it means to trade in the modern era. Our AI processes over 1 million market data points every second, identifying profitable opportunities that human traders would miss.</p>
+                <p>The traditional financial system has failed too many people. Bank interest rates are near zero. Inflation eats away at savings. And the stock market has become a playground for algorithms and institutions. We built Lucid Algorithms to level the playing field.</p>
+                <p>Our users include teachers, doctors, small business owners, students, and retirees. People from all walks of life who decided to take control of their financial future. And the results speak for themselves – consistent, reliable, and guaranteed profits.</p>
+                <div class="hero-stats" style="margin-top: 20px;">
+                    <div class="stat"><div class="stat-number">500,000+</div><div class="stat-label">Active Users</div></div>
+                    <div class="stat"><div class="stat-number">$2.5B+</div><div class="stat-label">Volume Traded</div></div>
+                    <div class="stat"><div class="stat-number">99.9%</div><div class="stat-label">Uptime</div></div>
+                </div>
+            </div>
+            <div class="about-text">
+                <div class="image-frame">
+                    <img class="rotating-image" src="https://placehold.co/500x400/1a1a2a/888?text=Your+3D+Phone+Image+Here" alt="3D Trading Phone 3" id="aboutImage">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="about-section">
+        <div class="about-content">
+            <div class="about-text">
+                <h2>Ready to Start Your Journey?</h2>
+                <p>🔹 <strong>Create a free account</strong> – Takes less than 2 minutes<br>
+                🔹 <strong>Try the Demo Account</strong> – Practice with $5,000 virtual funds<br>
+                🔹 <strong>Deposit to Real Account</strong> – Minimum $60 USD<br>
+                🔹 <strong>Let AI Trade for You</strong> – Watch your profits grow<br>
+                🔹 <strong>Withdraw Anytime</strong> – Fast and secure</p>
+                <button class="btn-signup" onclick="window.location.href='register.html'" style="margin-top: 20px; padding: 10px 25px;">Create Free Account →</button>
+            </div>
+            <div class="about-text">
+                <div class="image-frame">
+                    <img class="rotating-image" src="https://placehold.co/500x400/1a1a2a/888?text=Your+3D+Phone+Image+Here" alt="3D Trading Phone 4" id="readyImage">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER SECTION -->
+    <div class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>Lucid Algorithms</h4>
+                <p>AI-powered trading platform launched January 2025.</p>
+                <p>500,000+ active traders worldwide.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <a href="index.html">Home</a>
+                <a href="register.html">Create Account</a>
+                <a href="terms.html">Terms & Conditions</a>
+                <a href="privacy.html">Privacy Policy</a>
+            </div>
+            <div class="footer-section">
+                <h4>Contact</h4>
+                <p><i class="fas fa-envelope"></i> support@lucidalgorithms.com</p>
+                <p><i class="fas fa-globe"></i> lucidalgorithms.onrender.com</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 Lucid Algorithms. All rights reserved. | <a href="terms.html">Terms</a> | <a href="privacy.html">Privacy</a></p>
+            <p style="margin-top: 8px; font-size: 11px;">Trading involves risk. Past performance does not guarantee future results.</p>
+        </div>
+    </div>
+
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModals()">&times;</span>
+            <h2>Welcome Back</h2>
+            <div id="loginError" class="error-message"></div>
+            <input type="email" id="loginEmail" placeholder="Email Address">
+            <input type="password" id="loginPassword" placeholder="Password">
+            <button onclick="handleLogin()">Sign In</button>
+            <div style="margin-top:15px; text-align:center; font-size:13px;">Don't have an account? <a href="register.html" style="color:#999;">Create Account</a></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'https://lucidalgorithms.onrender.com';
+
+        const getCryptoIconUrl = (symbol) => {
+            const icons = {
+                'BTC': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/btc.svg',
+                'ETH': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/eth.svg',
+                'BNB': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/bnb.svg',
+                'SOL': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/sol.svg',
+                'XRP': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/xrp.svg',
+                'DOGE': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/doge.svg',
+                'ADA': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/ada.svg',
+                'TRX': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/trx.svg',
+                'AVAX': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/avax.svg',
+                'DOT': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/dot.svg',
+                'LINK': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/link.svg',
+                'MATIC': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/matic.svg',
+                'LTC': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/ltc.svg',
+                'UNI': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/uni.svg',
+                'ATOM': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/atom.svg',
+                'XLM': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/xlm.svg',
+                'ALGO': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/algo.svg',
+                'VET': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/vet.svg',
+                'FIL': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/fil.svg',
+                'ICP': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/icp.svg',
+                'APT': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/apt.svg',
+                'ARB': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/arb.svg',
+                'OP': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/op.svg',
+                'SUI': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/sui.svg'
+            };
+            return icons[symbol] || 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/generic.svg';
+        };
+
+        const allCryptos = [
+            { symbol: 'BTCUSDT', name: 'Bitcoin', short: 'BTC' },
+            { symbol: 'ETHUSDT', name: 'Ethereum', short: 'ETH' },
+            { symbol: 'BNBUSDT', name: 'Binance Coin', short: 'BNB' },
+            { symbol: 'SOLUSDT', name: 'Solana', short: 'SOL' },
+            { symbol: 'XRPUSDT', name: 'Ripple', short: 'XRP' },
+            { symbol: 'DOGEUSDT', name: 'Dogecoin', short: 'DOGE' },
+            { symbol: 'ADAUSDT', name: 'Cardano', short: 'ADA' },
+            { symbol: 'TRXUSDT', name: 'TRON', short: 'TRX' },
+            { symbol: 'AVAXUSDT', name: 'Avalanche', short: 'AVAX' },
+            { symbol: 'DOTUSDT', name: 'Polkadot', short: 'DOT' },
+            { symbol: 'LINKUSDT', name: 'Chainlink', short: 'LINK' },
+            { symbol: 'MATICUSDT', name: 'Polygon', short: 'MATIC' },
+            { symbol: 'LTCUSDT', name: 'Litecoin', short: 'LTC' },
+            { symbol: 'UNIUSDT', name: 'Uniswap', short: 'UNI' },
+            { symbol: 'ATOMUSDT', name: 'Cosmos', short: 'ATOM' },
+            { symbol: 'XLMUSDT', name: 'Stellar', short: 'XLM' },
+            { symbol: 'ALGOUSDT', name: 'Algorand', short: 'ALGO' },
+            { symbol: 'VETUSDT', name: 'VeChain', short: 'VET' },
+            { symbol: 'FILUSDT', name: 'Filecoin', short: 'FIL' },
+            { symbol: 'ICPUSDT', name: 'Internet Computer', short: 'ICP' },
+            { symbol: 'APTUSDT', name: 'Aptos', short: 'APT' },
+            { symbol: 'ARBUSDT', name: 'Arbitrum', short: 'ARB' },
+            { symbol: 'OPUSDT', name: 'Optimism', short: 'OP' },
+            { symbol: 'SUIUSDT', name: 'Sui', short: 'SUI' }
+        ];
+
+        const tickerMarkets = [
+            { symbol: 'BTCUSDT', short: 'BTC' }, { symbol: 'ETHUSDT', short: 'ETH' },
+            { symbol: 'BNBUSDT', short: 'BNB' }, { symbol: 'SOLUSDT', short: 'SOL' },
+            { symbol: 'XRPUSDT', short: 'XRP' }, { symbol: 'DOGEUSDT', short: 'DOGE' }
+        ];
+
+        const forexPairs = [
+            { symbol: 'EURUSD', name: 'Euro/US Dollar', short: 'EUR/USD' },
+            { symbol: 'GBPUSD', name: 'British Pound/US Dollar', short: 'GBP/USD' },
+            { symbol: 'USDJPY', name: 'US Dollar/Japanese Yen', short: 'USD/JPY' },
+            { symbol: 'AUDUSD', name: 'Australian Dollar/US Dollar', short: 'AUD/USD' },
+            { symbol: 'USDCAD', name: 'US Dollar/Canadian Dollar', short: 'USD/CAD' },
+            { symbol: 'USDCHF', name: 'US Dollar/Swiss Franc', short: 'USD/CHF' },
+            { symbol: 'NZDUSD', name: 'New Zealand Dollar/US Dollar', short: 'NZD/USD' },
+            { symbol: 'EURGBP', name: 'Euro/British Pound', short: 'EUR/GBP' }
+        ];
+
+        let priceData = {};
+
+        async function fetchAllPrices() {
+            for (const crypto of allCryptos) {
+                try {
+                    const response = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${crypto.symbol}`);
+                    const data = await response.json();
+                    priceData[crypto.symbol] = {
+                        price: parseFloat(data.lastPrice),
+                        change: parseFloat(data.priceChangePercent)
+                    };
+                } catch(e) { console.error(`Error fetching ${crypto.symbol}:`, e); }
+            }
+
+            for (const forex of forexPairs) {
+                try {
+                    const response = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${forex.symbol}`);
+                    const data = await response.json();
+                    priceData[forex.symbol] = { price: parseFloat(data.lastPrice), change: parseFloat(data.priceChangePercent) };
+                } catch(e) {
+                    priceData[forex.symbol] = { price: 1.05 + Math.random() * 0.5, change: (Math.random() - 0.5) * 1.5 };
+                }
+            }
+
+            renderCryptoPortfolio();
+            renderForexGrid();
+            updateTicker();
+        }
+
+        function renderCryptoPortfolio() {
+            const container = document.getElementById('cryptoPortfolioGrid');
+            if (!container) return;
+            
+            container.innerHTML = allCryptos.map(crypto => {
+                const data = priceData[crypto.symbol];
+                if (!data) return '';
+                const changeClass = data.change >= 0 ? 'positive' : 'negative';
+                const changeSymbol = data.change >= 0 ? '▲' : '▼';
+                const iconUrl = getCryptoIconUrl(crypto.short);
+                return `
+                    <div class="crypto-card">
+                        <img class="crypto-icon-img" src="${iconUrl}" alt="${crypto.short}">
+                        <div class="crypto-info">
+                            <div class="crypto-symbol">${crypto.short}</div>
+                            <div class="crypto-name">${crypto.name}</div>
+                        </div>
+                        <div class="crypto-price-info">
+                            <div class="crypto-price">$${data.price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 6})}</div>
+                            <div class="crypto-change ${changeClass}">${changeSymbol} ${Math.abs(data.change).toFixed(2)}%</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderForexGrid() {
+            const container = document.getElementById('forexGrid');
+            if (!container) return;
+            
+            container.innerHTML = forexPairs.map(forex => {
+                const data = priceData[forex.symbol];
+                if (!data) return '';
+                const changeClass = data.change >= 0 ? 'positive' : 'negative';
+                const changeSymbol = data.change >= 0 ? '▲' : '▼';
+                return `
+                    <div class="forex-card">
+                        <div>
+                            <div class="forex-symbol">${forex.short}</div>
+                            <div class="forex-name">${forex.name}</div>
+                        </div>
+                        <div class="forex-price-info">
+                            <div class="forex-price">${data.price.toFixed(4)}</div>
+                            <div class="forex-change ${changeClass}">${changeSymbol} ${Math.abs(data.change).toFixed(2)}%</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function updateTicker() {
+            for (const market of tickerMarkets) {
+                if (!priceData[market.symbol]) {
+                    try {
+                        const response = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${market.symbol}`);
+                        const data = await response.json();
+                        priceData[market.symbol] = { price: parseFloat(data.lastPrice), change: parseFloat(data.priceChangePercent) };
+                    } catch(e) {}
+                }
+            }
+            
+            let tickerHtml = '';
+            for (const market of tickerMarkets) {
+                const data = priceData[market.symbol];
+                if (data) {
+                    const changeClass = data.change >= 0 ? 'positive' : 'negative';
+                    const changeSymbol = data.change >= 0 ? '▲' : '▼';
+                    tickerHtml += `<span class="ticker-item">
+                        <span class="ticker-symbol">${market.short}/USD</span>
+                        <span class="ticker-price">$${data.price.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+                        <span class="ticker-change ${changeClass}">${changeSymbol} ${Math.abs(data.change).toFixed(2)}%</span>
+                    </span>`;
+                }
+            }
+            
+            const tickerElement = document.getElementById('ticker');
+            const tickerClone = document.getElementById('tickerClone');
+            if (tickerElement && tickerClone) {
+                tickerElement.innerHTML = tickerHtml;
+                tickerClone.innerHTML = tickerHtml;
+            }
+        }
+
+        function openLoginModal() { document.getElementById('loginModal').classList.add('active'); }
+        function closeModals() { document.querySelectorAll('.modal').forEach(m => m.classList.remove('active')); }
+
+        async function handleLogin() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const errorDiv = document.getElementById('loginError');
+            
+            if (!email || !password) { 
+                errorDiv.style.display = 'block'; 
+                errorDiv.textContent = 'Please enter email and password'; 
+                return; 
+            }
+            errorDiv.style.display = 'none';
+            
+            try {
+                const response = await fetch(`${API_URL}/api/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
+                const data = await response.json();
+                
+                if (data.success) {
+                    localStorage.setItem('token', data.token);
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    window.location.href = data.user.isAdmin ? 'admin.html' : 'dashboard.html';
+                } else {
+                    errorDiv.style.display = 'block';
+                    errorDiv.textContent = data.error || 'Login failed. Invalid email or password.';
+                    setTimeout(() => errorDiv.style.display = 'none', 5000);
+                }
+            } catch(error) {
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = 'Connection error. Please try again.';
+                setTimeout(() => errorDiv.style.display = 'none', 5000);
+            }
+        }
+
+        window.onclick = function(event) { const modal = document.getElementById('loginModal'); if (event.target === modal) closeModals(); }
+
+        fetchAllPrices();
+        setInterval(fetchAllPrices, 15000);
+    </script>
+</body>
+</html>
