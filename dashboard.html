@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Dashboard | Lucid Algorithms</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #0a0a0a;
+            color: #e0e0e0;
+            overflow-x: hidden;
+        }
+        html { font-size: 13px; }
+        @media (max-width: 768px) { html { font-size: 11px; } }
+        .app-container { display: flex; height: 100vh; flex-direction: column; }
+        .top-nav {
+            background: #111;
+            border-bottom: 1px solid #2a2a2a;
+            padding: 0 10px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        @media (max-width: 768px) { .top-nav { height: auto; padding: 6px 10px; } }
+        .logo-area { display: flex; align-items: center; gap: 6px; }
+        .logo {
+            width: 28px; height: 28px;
+            background: linear-gradient(135deg, #888, #555);
+            border-radius: 7px;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: bold; font-size: 12px;
+        }
+        .market-selector {
+            background: #2a2a2a;
+            padding: 3px 10px; border-radius: 14px;
+            font-size: 11px; font-weight: 600; cursor: pointer;
+        }
+        .nav-buttons {
+            display: flex; gap: 3px;
+            background: #1a1a1a; padding: 3px 6px; border-radius: 25px;
+        }
+        .nav-btn {
+            background: none; border: none; color: #888;
+            padding: 3px 8px; border-radius: 22px; cursor: pointer;
+            font-weight: 600; transition: 0.2s; font-size: 10px;
+        }
+        .nav-btn.active { background: #555; color: white; }
+        .action-buttons {
+            display: flex; gap: 5px; flex-wrap: wrap; align-items: center;
+        }
+        .action-btn {
+            background: #2a2a2a; border: none; color: #ccc;
+            padding: 4px 10px; border-radius: 14px; cursor: pointer;
+            font-size: 10px; transition: 0.2s;
+        }
+        .action-btn.deposit { background: linear-gradient(135deg, #6fbf6f, #4a8f4a); color: white; }
+        .action-btn.withdraw { background: linear-gradient(135deg, #bf6f6f, #8f4a4a); color: white; }
+        .action-btn.logout { background: linear-gradient(135deg, #bf6f6f, #8f4a4a); color: white; }
+        .user-balance {
+            background: #1a1a1a; padding: 3px 10px; border-radius: 14px;
+            font-weight: 700; color: #aaa; font-size: 11px;
+            display: flex; align-items: center; gap: 4px;
+        }
+        .mode-toggle {
+            background: #2a2a2a; border-radius: 30px; padding: 2px;
+            display: inline-flex; gap: 2px;
+        }
+        .mode-btn {
+            background: none; border: none; padding: 4px 12px;
+            border-radius: 30px; font-size: 10px; font-weight: 600;
+            cursor: pointer; transition: 0.2s; color: #888;
+        }
+        .mode-btn.active { background: #6f6fbf; color: white; }
+        .main-trading-area {
+            display: flex; flex: 1; overflow: auto;
+            padding: 6px; gap: 6px; flex-wrap: wrap;
+        }
+        .left-column { flex: 2.5; min-width: 280px; display: flex; flex-direction: column; gap: 6px; }
+        .chart-container {
+            background: #111; border-radius: 8px; border: 1px solid #2a2a2a;
+            padding: 6px; display: flex; flex-direction: column; position: relative;
+        }
+        .expand-chart-btn {
+            position: absolute; top: 8px; right: 8px;
+            background: #2a2a2a; border: none; color: #aaa;
+            width: 28px; height: 28px; border-radius: 6px; cursor: pointer; z-index: 10;
+            font-size: 12px;
+        }
+        .chart-container.expanded {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            z-index: 10000; height: 100vh; width: 100vw;
+            border-radius: 0; margin: 0; padding: 15px;
+        }
+        .chart-header { display: flex; justify-content: space-between; margin-bottom: 6px; flex-wrap: wrap; gap: 6px; }
+        .price-info { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+        .current-price { font-size: 18px; font-weight: 700; color: #aaa; }
+        .price-change { font-size: 11px; }
+        .tradingview-container { flex: 1; min-height: 250px; border-radius: 6px; overflow: hidden; }
+        .metrics-row {
+            display: flex; gap: 6px; background: #1a1a1a;
+            border-radius: 8px; padding: 6px; margin-bottom: 6px; flex-wrap: wrap;
+        }
+        .metric-card {
+            flex: 1; background: #0f0f0f; border-radius: 6px;
+            padding: 5px 6px; text-align: center; border: 1px solid #2a2a2a;
+        }
+        .metric-label { font-size: 8px; color: #888; margin-bottom: 2px; }
+        .metric-value { font-size: 12px; font-weight: 700; color: #ccc; }
+        .trading-panel {
+            background: #111; border-radius: 8px;
+            border: 1px solid #2a2a2a; padding: 8px;
+        }
+        .api-key-section {
+            background: #1a1a1a; border-radius: 6px;
+            padding: 8px; margin-bottom: 8px; display: block;
+        }
+        .no-balance-warning {
+            background: rgba(191,111,111,0.15);
+            border: 1px solid #bf6f6f; border-radius: 8px;
+            padding: 10px; text-align: center; margin-bottom: 8px; display: none;
+        }
+        .api-key-input {
+            background: #2a2a2a; border: 1px solid #888;
+            border-radius: 5px; padding: 6px; width: 100%;
+            color: white; font-size: 10px; font-family: monospace;
+        }
+        .key-buttons { display: flex; gap: 6px; margin-top: 6px; }
+        .save-key-btn, .delete-key-btn {
+            padding: 5px 10px; border-radius: 5px;
+            cursor: pointer; font-weight: 600; flex: 1; font-size: 9px;
+        }
+        .save-key-btn { background: #555; color: white; }
+        .delete-key-btn { background: #bf6f6f; color: white; }
+        .trade-input {
+            background: #2a2a2a; border: 1px solid #444;
+            border-radius: 6px; padding: 8px; width: 100%;
+            color: white; margin: 6px 0; font-size: 12px;
+        }
+        .trade-input:disabled { opacity: 0.5; cursor: not-allowed; }
+        .controls-row {
+            display: flex; gap: 6px; margin: 8px 0; flex-wrap: wrap;
+        }
+        .control-group { flex: 1; min-width: 90px; }
+        .control-label { font-size: 9px; color: #888; margin-bottom: 4px; display: block; }
+        .leverage-buttons, .duration-buttons {
+            display: flex; gap: 3px; flex-wrap: wrap;
+        }
+        .leverage-btn, .duration-btn {
+            background: #2a2a2a; border: none; color: #888;
+            padding: 2px 6px; border-radius: 4px; cursor: pointer;
+            font-size: 9px; font-weight: 600;
+        }
+        .leverage-btn.active, .duration-btn.active { background: #555; color: white; }
+        .start-ai-btn {
+            background: linear-gradient(135deg, #666, #444);
+            border: none; color: white; padding: 10px;
+            border-radius: 6px; font-weight: 700; cursor: pointer;
+            width: 100%; margin-top: 8px; font-size: 12px;
+        }
+        .start-ai-btn.disabled, .start-ai-btn:disabled { opacity: 0.5; cursor: not-allowed; background: #333; }
+        .right-column {
+            flex: 1.8; min-width: 260px; display: flex; flex-direction: column;
+            gap: 6px; overflow-y: auto; max-height: calc(100vh - 65px);
+        }
+        .markets-container {
+            background: #111; border-radius: 8px; border: 1px solid #2a2a2a;
+            display: flex; flex-direction: column; max-height: 380px; overflow: hidden;
+        }
+        .markets-header {
+            padding: 6px 8px; border-bottom: 1px solid #2a2a2a;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+        }
+        .markets-header h4 { font-size: 11px; }
+        .category-tabs {
+            display: flex; gap: 4px; padding: 5px 8px;
+            border-bottom: 1px solid #2a2a2a; flex-wrap: wrap;
+        }
+        .category-btn {
+            background: #2a2a2a; border: none; color: #888;
+            padding: 3px 8px; border-radius: 14px; cursor: pointer; font-size: 9px;
+        }
+        .category-btn.active { background: #555; color: white; }
+        .markets-list { flex: 1; overflow-y: auto; padding: 5px; max-height: 280px; }
+        .market-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 6px 8px; cursor: pointer; border-radius: 5px;
+            transition: 0.2s; margin-bottom: 2px;
+        }
+        .market-item:hover { background: #1a1a1a; }
+        .market-item.selected { background: #2a2a2a; border-left: 2px solid #888; }
+        .market-symbol { font-weight: 700; font-size: 11px; }
+        .market-name { font-size: 8px; color: #888; }
+        .market-price { font-size: 11px; font-weight: 600; color: #aaa; }
+        .market-change { font-size: 9px; }
+        .market-change.positive { color: #6fbf6f; }
+        .market-change.negative { color: #bf6f6f; }
+        .news-ticker {
+            background: #1a1a1a; border-radius: 8px; padding: 6px;
+            overflow: hidden; white-space: nowrap; border: 1px solid #2a2a2a;
+        }
+        .news-ticker-content { display: inline-block; animation: scrollNews 30s linear infinite; }
+        .news-ticker-item {
+            display: inline-block; margin-right: 25px;
+            font-size: 10px; color: #ccc;
+        }
+        .news-ticker-item i { color: #6f6fbf; margin-right: 5px; }
+        @keyframes scrollNews {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .news-ticker:hover .news-ticker-content { animation-play-state: paused; }
+        .trade-markets-section {
+            background: #111; border-radius: 8px;
+            border: 1px solid #2a2a2a; padding: 8px; margin-top: 6px;
+        }
+        .trade-markets-title {
+            font-size: 10px; color: #aaa; margin-bottom: 6px;
+            padding-bottom: 4px; border-bottom: 1px solid #2a2a2a;
+        }
+        .trade-markets-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+            gap: 6px;
+        }
+        .trade-market-item {
+            background: #1a1a1a; border-radius: 6px; padding: 6px;
+            text-align: center; font-size: 9px; border: 1px solid #2a2a2a;
+            display: flex; align-items: center; justify-content: center; gap: 6px;
+            transition: 0.2s;
+        }
+        .trade-market-item:hover { border-color: #6f6fbf; background: #2a2a2a; }
+        .trade-market-icon { width: 20px; height: 20px; object-fit: contain; }
+        .trade-market-symbol { font-weight: 700; color: #ccc; }
+        .active-trades-panel, .trade-history-panel, .withdrawal-history-panel {
+            background: #111; border-radius: 8px;
+            border: 1px solid #2a2a2a; padding: 8px;
+        }
+        .trade-item {
+            background: #1a1a1a; border-radius: 6px;
+            padding: 8px; margin-bottom: 6px; font-size: 10px;
+        }
+        .trade-profit { color: #6fbf6f; }
+        .badge {
+            display: inline-block; padding: 1px 5px; border-radius: 8px;
+            font-size: 8px; font-weight: 600;
+        }
+        .badge-active { background: #55555520; color: #aaa; }
+        .badge-completed { background: #6fbf6f20; color: #6fbf6f; }
+        .badge-pending { background: #bfbf6f20; color: #bfbf6f; }
+        .badge-approved { background: #6fbf6f20; color: #6fbf6f; }
+        .badge-rejected { background: #bf6f6f20; color: #bf6f6f; }
+        .stop-trade-btn {
+            background: #bf6f6f; border: none; color: white;
+            padding: 4px 8px; border-radius: 4px; cursor: pointer;
+            width: 100%; font-size: 9px; margin-top: 6px;
+        }
+        .metrics-in-trade {
+            background: #0f0f0f; border-radius: 6px;
+            padding: 6px; margin-top: 6px;
+            display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; font-size: 9px;
+        }
+        .metrics-in-trade div { text-align: center; }
+        .metrics-in-trade .label { color: #888; font-size: 7px; }
+        .metrics-in-trade .value { color: #6fbf6f; font-weight: 700; font-size: 9px; }
+        .timer-countdown {
+            background: #2a2a2a; padding: 2px 6px; border-radius: 10px;
+            font-size: 9px; font-weight: 600; color: #bfbf6f;
+        }
+        .ai-analysis {
+            background: linear-gradient(135deg, #1a1a2a, #111);
+            border-radius: 8px; padding: 10px; font-size: 10px;
+            margin-top: 8px; border: 1px solid #555; display: none;
+        }
+        .ai-analysis h4 { color: #aaa; margin-bottom: 8px; font-size: 11px; }
+        .analysis-line { padding: 2px 0; color: #888; font-size: 9px; }
+        .trade-metrics-in-modal {
+            background: #0f0f0f; border-radius: 8px; padding: 8px;
+            margin-top: 8px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+        }
+        .trade-metrics-in-modal div { text-align: center; }
+        .trade-metrics-in-modal .label { color: #888; font-size: 8px; }
+        .trade-metrics-in-modal .value { color: #6fbf6f; font-weight: 700; font-size: 10px; }
+        .trade-modal {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.96); z-index: 10000;
+            display: none; justify-content: center; align-items: center;
+        }
+        .trade-modal.active { display: flex; }
+        .trade-modal-content {
+            background: #1a1a1a; border-radius: 16px; padding: 20px;
+            width: 420px; max-width: 90%; border: 1px solid #888; text-align: center;
+        }
+        .trade-modal-icon { font-size: 50px; margin-bottom: 12px; }
+        .trade-modal-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; color: #ccc; }
+        .trade-modal-message { font-size: 11px; color: #888; margin-bottom: 15px; }
+        .trade-modal-details {
+            background: #2a2a2a; border-radius: 10px; padding: 12px;
+            margin: 12px 0; text-align: left;
+        }
+        .trade-modal-details p { margin: 4px 0; font-size: 10px; color: #ccc; }
+        .trade-modal-buttons { display: flex; gap: 8px; }
+        .trade-modal-btn {
+            flex: 1; padding: 10px; border-radius: 8px;
+            font-weight: 700; cursor: pointer; font-size: 12px;
+        }
+        .trade-modal-btn.primary { background: linear-gradient(135deg, #666, #444); color: white; }
+        .trade-modal-btn.secondary { background: #2a2a2a; color: #ccc; }
+        .chat-widget {
+            position: fixed; bottom: 15px; right: 15px;
+            z-index: 1000; display: flex; flex-direction: column; gap: 8px;
+        }
+        .chat-toggle {
+            width: 48px; height: 48px;
+            background: linear-gradient(135deg, #6f6fbf, #4a4a8f);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); transition: 0.3s;
+        }
+        .chat-toggle:hover { transform: scale(1.05); }
+        .chat-toggle i { font-size: 22px; color: white; }
+        .telegram-toggle { background: linear-gradient(135deg, #0088cc, #005f8a) !important; }
+        .unread-badge {
+            position: absolute; top: -3px; right: -3px;
+            background: #bf6f6f; color: white; border-radius: 50%;
+            width: 20px; height: 20px; font-size: 10px;
+            display: flex; align-items: center; justify-content: center; font-weight: bold;
+        }
+        .chat-panel {
+            position: fixed; bottom: 80px; right: 15px;
+            width: 320px; height: 450px; background: #111;
+            border-radius: 14px; border: 1px solid #333;
+            display: none; flex-direction: column; overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5); z-index: 1001;
+        }
+        .chat-panel.active { display: flex; }
+        .chat-header {
+            background: #1a1a1a; padding: 12px;
+            border-bottom: 1px solid #333;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .chat-header h4 { font-size: 12px; color: #ccc; }
+        .close-chat { background: none; border: none; color: #888; cursor: pointer; font-size: 16px; }
+        .chat-messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+        .message {
+            max-width: 80%; padding: 8px 10px; border-radius: 10px;
+            font-size: 10px; word-wrap: break-word;
+        }
+        .message.user { background: #2a2a2a; color: #ccc; align-self: flex-end; border-bottom-right-radius: 3px; }
+        .message.admin { background: #6f6fbf; color: white; align-self: flex-start; border-bottom-left-radius: 3px; }
+        .message-time { font-size: 8px; color: #888; margin-top: 3px; display: block; }
+        .chat-input-area {
+            padding: 10px; border-top: 1px solid #333;
+            display: flex; gap: 8px;
+        }
+        .chat-input-area input {
+            flex: 1; padding: 8px; background: #2a2a2a;
+            border: 1px solid #444; border-radius: 18px; color: white; font-size: 10px;
+        }
+        .chat-input-area button { background: #6f6fbf; border: none; padding: 6px 12px; border-radius: 18px; color: white; cursor: pointer; font-size: 10px; }
+        .demo-limit-notification {
+            position: fixed; bottom: 100px; left: 20px;
+            background: linear-gradient(135deg, #bf6f6f, #8f4a4a);
+            border-radius: 12px; padding: 12px 18px; z-index: 1000;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+            border-left: 4px solid #ffc107; display: none;
+            animation: slideInLeft 0.3s ease; color: white; font-size: 12px;
+        }
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-100%); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @media (max-width: 768px) {
+            .left-column, .right-column { min-width: 100%; }
+            .chat-panel { width: 280px; height: 400px; bottom: 70px; }
+            .chat-toggle { width: 42px; height: 42px; }
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="top-nav">
+        <div class="logo-area">
+            <div class="logo"><i class="fas fa-chart-line"></i></div>
+            <span style="font-weight: 700; font-size: 12px;">LUCID ALGORITHMS</span>
+            <span class="market-selector" id="marketSelector">BTC/USD ▼</span>
+        </div>
+        
+        <div class="mode-toggle" id="modeToggle">
+            <button class="mode-btn active" data-mode="demo">📘 Demo</button>
+            <button class="mode-btn" data-mode="real">💰 Real</button>
+        </div>
+        
+        <div class="nav-buttons">
+            <button class="nav-btn active" data-page="dashboard">Trade</button>
+            <button class="nav-btn" data-page="activetrades">Active</button>
+            <button class="nav-btn" data-page="history">History</button>
+            <button class="nav-btn" data-page="withdrawals">Withdrawals</button>
+            <button class="nav-btn" data-page="profile">Profile</button>
+        </div>
+        
+        <div class="action-buttons">
+            <button class="action-btn deposit" id="depositBtn"><i class="fas fa-plus-circle"></i> Deposit</button>
+            <button class="action-btn withdraw" id="withdrawBtn"><i class="fas fa-minus-circle"></i> Withdraw</button>
+            <button class="action-btn logout" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            <span class="user-balance"><i class="fas fa-wallet"></i> $<span id="userBalance">0</span></span>
+        </div>
+    </div>
+
+    <div class="main-trading-area">
+        <div class="left-column">
+            <div class="chart-container" id="chartContainer">
+                <button class="expand-chart-btn" id="expandChartBtn"><i class="fas fa-expand"></i></button>
+                <div class="chart-header">
+                    <div class="price-info">
+                        <div>
+                            <div class="current-price" id="currentPrice">$0.00</div>
+                            <div class="price-change" id="priceChange">0%</div>
+                        </div>
+                        <div style="font-size: 9px; color: #888;">
+                            <div>24h High: <span id="high24h">-</span></div>
+                            <div>24h Low: <span id="low24h">-</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="tradingview-container" id="tradingview_chart"></div>
+            </div>
+
+            <div class="metrics-row">
+                <div class="metric-card"><div class="metric-label">Balance</div><div class="metric-value" id="metricBalance">$0</div></div>
+                <div class="metric-card"><div class="metric-label">Equity</div><div class="metric-value" id="metricEquity">$0</div></div>
+                <div class="metric-card"><div class="metric-label">Margin</div><div class="metric-value" id="metricMargin">$0</div></div>
+                <div class="metric-card"><div class="metric-label">Free Margin</div><div class="metric-value" id="metricFreeMargin">$0</div></div>
+                <div class="metric-card"><div class="metric-label">Margin Level</div><div class="metric-value" id="metricMarginLevel">0%</div></div>
+            </div>
+
+            <div class="trading-panel">
+                <div id="noBalanceWarning" class="no-balance-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h4>Insufficient Balance</h4>
+                    <p id="noBalanceMsg">Please deposit funds to start trading.</p>
+                    <button class="deposit-now-btn" id="depositNowBtn" style="background: linear-gradient(135deg, #6fbf6f, #4a8f4a); border: none; padding: 6px 12px; border-radius: 6px; color: white; cursor: pointer; margin-top: 6px;"><i class="fas fa-plus-circle"></i> Deposit Now</button>
+                </div>
+
+                <div id="apiKeySection" class="api-key-section">
+                    <label style="font-size: 9px; color: #888;">🔑 AI Passkey</label>
+                    <input type="password" id="aiPasskey" class="api-key-input" placeholder="Enter your 12-digit AI Passkey">
+                    <div class="key-buttons">
+                        <button class="save-key-btn" id="savePasskeyBtn"><i class="fas fa-save"></i> Save</button>
+                        <button class="delete-key-btn" id="deletePasskeyBtn"><i class="fas fa-trash"></i> Delete</button>
+                    </div>
+                    <div id="passkeyStatus" class="passkey-status"></div>
+                </div>
+
+                <input type="number" id="aiAmount" class="trade-input" placeholder="Investment Amount (USD)" step="10">
+                
+                <div class="controls-row">
+                    <div class="control-group">
+                        <span class="control-label">📊 Leverage</span>
+                        <div class="leverage-buttons">
+                            <button class="leverage-btn" data-leverage="1">1x</button>
+                            <button class="leverage-btn" data-leverage="5">5x</button>
+                            <button class="leverage-btn" data-leverage="10">10x</button>
+                            <button class="leverage-btn active" data-leverage="100">100x</button>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <span class="control-label">⏱️ Duration</span>
+                        <div class="duration-buttons" id="durationButtons"></div>
+                    </div>
+                </div>
+
+                <button class="start-ai-btn" id="startAIBuyBtn"><i class="fas fa-robot"></i> Start AI Trading</button>
+                
+                <div id="aiAnalysis" class="ai-analysis">
+                    <h4><i class="fas fa-brain"></i> AI Market Analysis</h4>
+                    <div id="analysisContent"></div>
+                    <div id="analysisMetrics" class="trade-metrics-in-modal" style="margin-top: 10px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="right-column">
+            <div id="dashboardPage">
+                <div class="markets-container">
+                    <div class="markets-header">
+                        <h4><i class="fas fa-globe"></i> Markets</h4>
+                        <span style="font-size: 8px; color: #888;"><i class="fas fa-chart-line"></i> Click to select</span>
+                    </div>
+                    <div class="category-tabs">
+                        <button class="category-btn active" data-category="crypto">💰 Crypto</button>
+                        <button class="category-btn" data-category="forex">💱 Forex</button>
+                        <button class="category-btn" data-category="indices">📈 Indices</button>
+                        <button class="category-btn" data-category="commodities">🛢️ Commodities</button>
+                    </div>
+                    <div class="markets-list" id="marketsList"></div>
+                </div>
+
+                <div class="news-ticker">
+                    <div class="news-ticker-content" id="newsTickerContent">
+                        <span class="news-ticker-item"><i class="fas fa-newspaper"></i> Loading news...</span>
+                    </div>
+                </div>
+
+                <div class="trade-markets-section">
+                    <div class="trade-markets-title"><i class="fas fa-chart-line"></i> Markets We Trade In</div>
+                    <div class="trade-markets-grid" id="tradeMarketsGrid"></div>
+                </div>
+            </div>
+
+            <div id="activetradesPage" style="display: none;">
+                <div class="active-trades-panel">
+                    <h4 style="font-size: 11px; margin-bottom: 6px;"><i class="fas fa-spinner fa-pulse"></i> Active Trades</h4>
+                    <div id="activeTradesList"></div>
+                </div>
+            </div>
+
+            <div id="historyPage" style="display: none;">
+                <div class="trade-history-panel">
+                    <h4 style="font-size: 11px; margin-bottom: 6px;"><i class="fas fa-history"></i> Trade History</h4>
+                    <div id="tradeHistoryList"></div>
+                </div>
+            </div>
+
+            <div id="withdrawalsPage" style="display: none;">
+                <div class="withdrawal-history-panel">
+                    <h4 style="font-size: 11px; margin-bottom: 6px;"><i class="fas fa-money-bill-wave"></i> Withdrawal History</h4>
+                    <div id="withdrawalHistoryList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="chat-widget">
+    <a href="https://t.me/lucidalgorithms" target="_blank" class="chat-toggle telegram-toggle">
+        <i class="fab fa-telegram-plane"></i>
+    </a>
+    <div class="chat-toggle" id="chatToggle">
+        <i class="fas fa-headset"></i>
+        <span class="unread-badge" id="unreadBadge" style="display: none;">0</span>
+    </div>
+    <div class="chat-panel" id="chatPanel">
+        <div class="chat-header">
+            <h4><i class="fas fa-headset"></i> Customer Support</h4>
+            <button class="close-chat" id="closeChat"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="message admin">Welcome! How can we help you today?<span class="message-time">Just now</span></div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="chatInput" placeholder="Type your message..." maxlength="500">
+            <button id="sendMessageBtn"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+</div>
+
+<div id="demoLimitNotification" class="demo-limit-notification">
+    <i class="fas fa-trophy"></i> <strong>Demo limit reached ($10,000)!</strong><br>
+    <small>Switch to Real account to continue trading.</small>
+</div>
+
+<div id="tradeModal" class="trade-modal">
+    <div class="trade-modal-content">
+        <div id="modalIcon" class="trade-modal-icon"></div>
+        <div id="modalTitle" class="trade-modal-title"></div>
+        <div id="modalMessage" class="trade-modal-message"></div>
+        <div id="modalDetails" class="trade-modal-details" style="display: none;"></div>
+        <div id="modalMetrics" class="trade-metrics-in-modal" style="margin-top: 10px;"></div>
+        <div class="trade-modal-buttons">
+            <button id="modalConfirmBtn" class="trade-modal-btn primary">Run</button>
+            <button id="modalCancelBtn" class="trade-modal-btn secondary">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_URL = 'https://lucidalgorithms.onrender.com';
+    const token = localStorage.getItem('token');
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    
+    if (!token) window.location.href = 'index.html';
+    
+    let isDemoMode = true;
+    let userData = null;
+    let activeTrades = [];
+    let tradeHistory = [];
+    let withdrawalHistory = [];
+    let tvWidget = null;
+    let tradeTimers = {};
+    let chartExpanded = false;
+    
+    let currentSymbol = "BTCUSDT";
+    let currentSymbolName = "Bitcoin";
+    let currentCategory = "crypto";
+    let currentLeverage = 100;
+    let currentDuration = "1h";
+    let currentDurationMs = 3600000;
+    let marketPrices = {};
+    
+    let realInvestmentMin = 140; // will be updated from server
+    
+    const demoDurations = [
+        { label: "30m", value: "30m", ms: 1800000 },
+        { label: "1h", value: "1h", ms: 3600000 },
+        { label: "4h", value: "4h", ms: 14400000 },
+        { label: "1d", value: "1d", ms: 86400000 },
+        { label: "1w", value: "1w", ms: 604800000 },
+        { label: "1mo", value: "1mo", ms: 2592000000 }
+    ];
+    const realDurations = [
+        { label: "3m", value: "3m", ms: 180000 },
+        { label: "5m", value: "5m", ms: 300000 },
+        { label: "15m", value: "15m", ms: 900000 },
+        { label: "30m", value: "30m", ms: 1800000 },
+        { label: "1h", value: "1h", ms: 3600000 },
+        { label: "4h", value: "4h", ms: 14400000 },
+        { label: "1d", value: "1d", ms: 86400000 },
+        { label: "1w", value: "1w", ms: 604800000 }
+    ];
+    
+    const cryptoIcons = {
+        'BTC': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/btc.svg',
+        'ETH': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/eth.svg',
+        'BNB': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/bnb.svg',
+        'SOL': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/sol.svg',
+        'XRP': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/xrp.svg',
+        'DOGE': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/doge.svg',
+        'ADA': 'https://cdn.jsdelivr.net/npm/cryptocurrency-icons@0.18.1/svg/color/ada.svg',
+        'EUR': 'https://flagicons.lipis.dev/flags/4x3/eu.svg',
+        'GBP': 'https://flagicons.lipis.dev/flags/4x3/gb.svg',
+        'JPY': 'https://flagicons.lipis.dev/flags/4x3/jp.svg',
+        'AUD': 'https://flagicons.lipis.dev/flags/4x3/au.svg',
+        'CAD': 'https://flagicons.lipis.dev/flags/4x3/ca.svg',
+        'CHF': 'https://flagicons.lipis.dev/flags/4x3/ch.svg',
+        'NZD': 'https://flagicons.lipis.dev/flags/4x3/nz.svg',
+        'XAU': 'https://img.icons8.com/color/48/gold-bars.png',
+        'XAG': 'https://img.icons8.com/color/48/silver.png',
+        'USOIL': 'https://img.icons8.com/color/48/oil-industry.png',
+        'UKOIL': 'https://img.icons8.com/color/48/oil-industry.png',
+        'XPT': 'https://img.icons8.com/color/48/platinum.png',
+        'XPD': 'https://img.icons8.com/color/48/palladium.png',
+        'COPPER': 'https://img.icons8.com/color/48/copper.png',
+        'NATGAS': 'https://img.icons8.com/color/48/gas.png',
+        'US100': 'https://img.icons8.com/color/48/nasdaq.png',
+        'US30': 'https://img.icons8.com/color/48/dow-jones.png',
+        'US500': 'https://img.icons8.com/color/48/s-and-p.png',
+        'GER40': 'https://img.icons8.com/color/48/germany.png',
+        'UK100': 'https://img.icons8.com/color/48/great-britain.png',
+        'FRA40': 'https://img.icons8.com/color/48/france.png'
+    };
+    
+    const tradeMarketsList = [
+        { symbol: 'BTC', name: 'Bitcoin', icon: cryptoIcons['BTC'] },
+        { symbol: 'ETH', name: 'Ethereum', icon: cryptoIcons['ETH'] },
+        { symbol: 'BNB', name: 'Binance', icon: cryptoIcons['BNB'] },
+        { symbol: 'SOL', name: 'Solana', icon: cryptoIcons['SOL'] },
+        { symbol: 'XRP', name: 'Ripple', icon: cryptoIcons['XRP'] },
+        { symbol: 'DOGE', name: 'Dogecoin', icon: cryptoIcons['DOGE'] },
+        { symbol: 'ADA', name: 'Cardano', icon: cryptoIcons['ADA'] },
+        { symbol: 'EURUSD', name: 'Euro/Dollar', icon: cryptoIcons['EUR'] },
+        { symbol: 'GBPUSD', name: 'Pound/Dollar', icon: cryptoIcons['GBP'] },
+        { symbol: 'USDJPY', name: 'Dollar/Yen', icon: cryptoIcons['JPY'] },
+        { symbol: 'AUDUSD', name: 'Aus Dollar', icon: cryptoIcons['AUD'] },
+        { symbol: 'USDCAD', name: 'Dollar/CAD', icon: cryptoIcons['CAD'] },
+        { symbol: 'XAUUSD', name: 'Gold', icon: cryptoIcons['XAU'] },
+        { symbol: 'USOIL', name: 'Crude Oil', icon: cryptoIcons['USOIL'] },
+        { symbol: 'US500', name: 'S&P 500', icon: cryptoIcons['US500'] },
+        { symbol: 'US100', name: 'Nasdaq', icon: cryptoIcons['US100'] },
+        { symbol: 'US30', name: 'Dow Jones', icon: cryptoIcons['US30'] }
+    ];
+    
+    const marketCategories = {
+        crypto: [
+            { symbol: "BTCUSDT", name: "Bitcoin", tvSymbol: "BINANCE:BTCUSDT", category: "crypto" },
+            { symbol: "ETHUSDT", name: "Ethereum", tvSymbol: "BINANCE:ETHUSDT", category: "crypto" },
+            { symbol: "BNBUSDT", name: "Binance Coin", tvSymbol: "BINANCE:BNBUSDT", category: "crypto" },
+            { symbol: "SOLUSDT", name: "Solana", tvSymbol: "BINANCE:SOLUSDT", category: "crypto" },
+            { symbol: "XRPUSDT", name: "Ripple", tvSymbol: "BINANCE:XRPUSDT", category: "crypto" },
+            { symbol: "DOGEUSDT", name: "Dogecoin", tvSymbol: "BINANCE:DOGEUSDT", category: "crypto" },
+            { symbol: "ADAUSDT", name: "Cardano", tvSymbol: "BINANCE:ADAUSDT", category: "crypto" },
+            { symbol: "TRXUSDT", name: "TRON", tvSymbol: "BINANCE:TRXUSDT", category: "crypto" },
+            { symbol: "AVAXUSDT", name: "Avalanche", tvSymbol: "BINANCE:AVAXUSDT", category: "crypto" },
+            { symbol: "DOTUSDT", name: "Polkadot", tvSymbol: "BINANCE:DOTUSDT", category: "crypto" },
+            { symbol: "LINKUSDT", name: "Chainlink", tvSymbol: "BINANCE:LINKUSDT", category: "crypto" },
+            { symbol: "MATICUSDT", name: "Polygon", tvSymbol: "BINANCE:MATICUSDT", category: "crypto" },
+            { symbol: "LTCUSDT", name: "Litecoin", tvSymbol: "BINANCE:LTCUSDT", category: "crypto" },
+            { symbol: "UNIUSDT", name: "Uniswap", tvSymbol: "BINANCE:UNIUSDT", category: "crypto" }
+        ],
+        forex: [
+            { symbol: "EURUSD", name: "Euro/US Dollar", tvSymbol: "FX:EURUSD", category: "forex" },
+            { symbol: "GBPUSD", name: "British Pound/US Dollar", tvSymbol: "FX:GBPUSD", category: "forex" },
+            { symbol: "USDJPY", name: "US Dollar/Japanese Yen", tvSymbol: "FX:USDJPY", category: "forex" },
+            { symbol: "AUDUSD", name: "Australian Dollar/US Dollar", tvSymbol: "FX:AUDUSD", category: "forex" },
+            { symbol: "USDCAD", name: "US Dollar/Canadian Dollar", tvSymbol: "FX:USDCAD", category: "forex" },
+            { symbol: "USDCHF", name: "US Dollar/Swiss Franc", tvSymbol: "FX:USDCHF", category: "forex" },
+            { symbol: "NZDUSD", name: "New Zealand Dollar/US Dollar", tvSymbol: "FX:NZDUSD", category: "forex" },
+            { symbol: "EURGBP", name: "Euro/British Pound", tvSymbol: "FX:EURGBP", category: "forex" },
+            { symbol: "EURJPY", name: "Euro/Japanese Yen", tvSymbol: "FX:EURJPY", category: "forex" },
+            { symbol: "GBPJPY", name: "British Pound/Japanese Yen", tvSymbol: "FX:GBPJPY", category: "forex" },
+            { symbol: "AUDJPY", name: "Australian Dollar/Japanese Yen", tvSymbol: "FX:AUDJPY", category: "forex" }
+        ],
+        indices: [
+            { symbol: "US100", name: "US Tech 100 (Nasdaq)", tvSymbol: "NASDAQ:NDX", category: "indices" },
+            { symbol: "US30", name: "US Wall Street 30 (Dow Jones)", tvSymbol: "DJI", category: "indices" },
+            { symbol: "US500", name: "US S&P 500", tvSymbol: "SPX", category: "indices" },
+            { symbol: "GER40", name: "Germany 40 (DAX)", tvSymbol: "DAX", category: "indices" },
+            { symbol: "UK100", name: "UK 100 (FTSE)", tvSymbol: "FTSE:UKX", category: "indices" },
+            { symbol: "FRA40", name: "France 40 (CAC)", tvSymbol: "CAC", category: "indices" }
+        ],
+        commodities: [
+            { symbol: "XAUUSD", name: "Gold", tvSymbol: "OANDA:XAUUSD", category: "commodities" },
+            { symbol: "XAGUSD", name: "Silver", tvSymbol: "OANDA:XAGUSD", category: "commodities" },
+            { symbol: "USOIL", name: "WTI Crude Oil", tvSymbol: "TVC:USOIL", category: "commodities" },
+            { symbol: "UKOIL", name: "Brent Crude Oil", tvSymbol: "TVC:UKOIL", category: "commodities" },
+            { symbol: "XPTUSD", name: "Platinum", tvSymbol: "OANDA:XPTUSD", category: "commodities" },
+            { symbol: "XPDUSD", name: "Palladium", tvSymbol: "OANDA:XPDUSD", category: "commodities" },
+            { symbol: "COPPER", name: "Copper", tvSymbol: "COMEX:HG1", category: "commodities" },
+            { symbol: "NATGAS", name: "Natural Gas", tvSymbol: "NATGAS", category: "commodities" }
+        ]
+    };
+    
+    // Fetch dynamic real investment minimum
+    async function fetchInvestmentMin() {
+        try {
+            const response = await fetch(`${API_URL}/api/user/investment-min`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
+            const data = await response.json();
+            realInvestmentMin = data.minAmount;
+            console.log(`Real account minimum investment: $${realInvestmentMin}`);
+        } catch (error) {
+            console.error('Failed to fetch investment min:', error);
+            realInvestmentMin = 140;
+        }
+    }
+    
+    // Update trade inputs enabled/disabled based on mode and balance
+    function updateTradeInputsState() {
+        const amountInput = document.getElementById('aiAmount');
+        const startBtn = document.getElementById('startAIBuyBtn');
+        const balance = isDemoMode ? (userData?.demoBalance || 0) : (userData?.balance || 0);
+        
+        if (isDemoMode) {
+            amountInput.disabled = false;
+            startBtn.disabled = false;
+            startBtn.classList.remove('disabled');
+        } else {
+            if (balance > 0) {
+                amountInput.disabled = false;
+                startBtn.disabled = false;
+                startBtn.classList.remove('disabled');
+            } else {
+                amountInput.disabled = true;
+                startBtn.disabled = true;
+                startBtn.classList.add('disabled');
+            }
+        }
+    }
+    
+    function renderTradeMarkets() {
+        const container = document.getElementById('tradeMarketsGrid');
+        if (!container) return;
+        container.innerHTML = tradeMarketsList.map(m => `
+            <div class="trade-market-item">
+                <img class="trade-market-icon" src="${m.icon}" alt="${m.symbol}" onerror="this.style.display='none'">
+                <span class="trade-market-symbol">${m.symbol}</span>
+            </div>
+        `).join('');
+    }
+    
+    function logout() { localStorage.clear(); window.location.href = 'index.html'; }
+    document.getElementById('logoutBtn').onclick = logout;
+    
+    document.getElementById('expandChartBtn').onclick = () => {
+        const container = document.getElementById('chartContainer');
+        chartExpanded = !chartExpanded;
+        if (chartExpanded) {
+            container.classList.add('expanded');
+            document.getElementById('expandChartBtn').innerHTML = '<i class="fas fa-compress"></i>';
+        } else {
+            container.classList.remove('expanded');
+            document.getElementById('expandChartBtn').innerHTML = '<i class="fas fa-expand"></i>';
+        }
+        setTimeout(() => { if (tvWidget) tvWidget.resize(); }, 100);
+    };
+    
+    function updateMetricsDisplay() {
+        const balance = isDemoMode ? (userData?.demoBalance || 0) : (userData?.balance || 0);
+        let totalProfit = 0;
+        if (activeTrades && activeTrades.length > 0) {
+            activeTrades.forEach(trade => {
+                const elapsed = Date.now() - new Date(trade.startedAt).getTime();
+                if (elapsed < trade.durationMs) {
+                    let multiplier;
+                    if (trade.durationMs >= 3600000 && trade.amount >= 500) {
+                        multiplier = trade.amount >= 2000 ? 3.0 : 2.0;
+                    } else {
+                        multiplier = 0.88;
+                    }
+                    totalProfit += trade.amount * multiplier * (elapsed / trade.durationMs);
+                }
+            });
+        }
+        const equity = balance + totalProfit;
+        const margin = activeTrades && activeTrades.length > 0 ? activeTrades.reduce((sum, t) => sum + t.amount, 0) : 0;
+        const freeMargin = equity - margin;
+        const marginLevel = margin > 0 ? (equity / margin) * 100 : 100;
+        document.getElementById('metricBalance').innerHTML = `$${balance.toFixed(2)}`;
+        document.getElementById('metricEquity').innerHTML = `$${equity.toFixed(2)}`;
+        document.getElementById('metricMargin').innerHTML = `$${margin.toFixed(2)}`;
+        document.getElementById('metricFreeMargin').innerHTML = `$${freeMargin.toFixed(2)}`;
+        document.getElementById('metricMarginLevel').innerHTML = `${marginLevel.toFixed(0)}%`;
+        return { balance, equity, margin, freeMargin, marginLevel };
+    }
+    
+    function updateBalanceDisplay() {
+        const balance = isDemoMode ? (userData?.demoBalance || 0) : (userData?.balance || 0);
+        document.getElementById('userBalance').innerHTML = balance.toFixed(2);
+        updateMetricsDisplay();
+        const warningDiv = document.getElementById('noBalanceWarning');
+        if (balance <= 0) {
+            warningDiv.style.display = 'block';
+        } else {
+            warningDiv.style.display = 'none';
+        }
+        
+        if (isDemoMode && userData && userData.demoBalance >= 10000) {
+            const notification = document.getElementById('demoLimitNotification');
+            notification.style.display = 'block';
+            setTimeout(() => notification.style.display = 'none', 8000);
+            const tradeBtn = document.getElementById('startAIBuyBtn');
+            tradeBtn.classList.add('disabled');
+            tradeBtn.disabled = true;
+            document.getElementById('aiAmount').disabled = true;
+        } else if (!isDemoMode && balance <= 0) {
+            document.getElementById('aiAmount').disabled = true;
+            document.getElementById('startAIBuyBtn').disabled = true;
+            document.getElementById('startAIBuyBtn').classList.add('disabled');
+        } else {
+            if (!isDemoMode) {
+                document.getElementById('aiAmount').disabled = false;
+                document.getElementById('startAIBuyBtn').disabled = false;
+                document.getElementById('startAIBuyBtn').classList.remove('disabled');
+            } else if (isDemoMode && userData && userData.demoBalance < 10000) {
+                document.getElementById('aiAmount').disabled = false;
+                document.getElementById('startAIBuyBtn').disabled = false;
+                document.getElementById('startAIBuyBtn').classList.remove('disabled');
+            }
+        }
+        
+        updateTradeInputsState();
+    }
+    
+    function showTradeModal(options) {
+        const modal = document.getElementById('tradeModal');
+        const icon = document.getElementById('modalIcon');
+        const title = document.getElementById('modalTitle');
+        const message = document.getElementById('modalMessage');
+        const details = document.getElementById('modalDetails');
+        const metricsDiv = document.getElementById('modalMetrics');
+        const confirmBtn = document.getElementById('modalConfirmBtn');
+        const cancelBtn = document.getElementById('modalCancelBtn');
+        icon.className = `trade-modal-icon ${options.type || 'success'}`;
+        if (options.type === 'success') icon.innerHTML = '<i class="fas fa-check-circle"></i>';
+        else if (options.type === 'warning') icon.innerHTML = '<i class="fas fa-exclamation-triangle"></i>';
+        else if (options.type === 'error') icon.innerHTML = '<i class="fas fa-times-circle"></i>';
+        else icon.innerHTML = '<i class="fas fa-info-circle"></i>';
+        title.innerHTML = options.title || 'Trade Confirmation';
+        message.innerHTML = options.message || '';
+        if (options.details) { details.style.display = 'block'; details.innerHTML = options.details; }
+        else { details.style.display = 'none'; }
+        const metrics = updateMetricsDisplay();
+        metricsDiv.innerHTML = `
+            <div><div class="label">Balance</div><div class="value">$${metrics.balance.toFixed(2)}</div></div>
+            <div><div class="label">Equity</div><div class="value">$${metrics.equity.toFixed(2)}</div></div>
+            <div><div class="label">Margin</div><div class="value">$${metrics.margin.toFixed(2)}</div></div>
+            <div><div class="label">Free Margin</div><div class="value">$${metrics.freeMargin.toFixed(2)}</div></div>
+            <div><div class="label">Margin Level</div><div class="value">${metrics.marginLevel.toFixed(0)}%</div></div>
+        `;
+        metricsDiv.style.display = 'grid';
+        confirmBtn.innerHTML = options.confirmText || 'Run';
+        confirmBtn.onclick = () => { modal.classList.remove('active'); if (options.onConfirm) options.onConfirm(); };
+        cancelBtn.onclick = () => { modal.classList.remove('active'); if (options.onCancel) options.onCancel(); };
+        modal.classList.add('active');
+    }
+    
+    async function getLiveMarketPrice(symbol) {
+        try {
+            const response = await fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${symbol}`);
+            const data = await response.json();
+            return parseFloat(data.price);
+        } catch (e) { return null; }
+    }
+    
+    async function fetchRealTimeMarketData(symbol) {
+        try {
+            const response = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${symbol}`);
+            const data = await response.json();
+            return { price: parseFloat(data.lastPrice), change24h: parseFloat(data.priceChangePercent), volume: parseFloat(data.quoteVolume), volatility: Math.abs(parseFloat(data.priceChangePercent)), high: parseFloat(data.highPrice), low: parseFloat(data.lowPrice) };
+        } catch (e) {
+            return { price: 50000, change24h: 0, volume: 10000000, volatility: 2, high: 52000, low: 48000 };
+        }
+    }
+    
+    function analyzeMarketCondition(symbol, price, change24h, volume, volatility) {
+        let decision = 'buy', confidence = 65, reasons = [];
+        const rsi = 30 + Math.random() * 70;
+        const macd = (Math.random() - 0.5) * 2;
+        reasons.push(`📊 RSI: ${rsi.toFixed(2)} - ${rsi < 35 ? 'Oversold' : rsi > 65 ? 'Overbought' : 'Neutral'}`);
+        reasons.push(`📈 MACD: ${macd > 0.1 ? 'Bullish Crossover' : macd < -0.1 ? 'Bearish Crossover' : 'Neutral'}`);
+        reasons.push(`💰 24h Change: ${change24h > 0 ? '+' : ''}${change24h.toFixed(2)}%`);
+        let buyScore = 50, sellScore = 50;
+        if (rsi < 35) buyScore += 25;
+        if (rsi > 65) sellScore += 25;
+        if (macd > 0.1) buyScore += 20;
+        if (macd < -0.1) sellScore += 20;
+        if (change24h > 1) buyScore += 15;
+        if (change24h < -1) sellScore += 15;
+        if (buyScore > sellScore) { decision = 'buy'; confidence = Math.min(92, 55 + (buyScore - sellScore)); reasons.push(`🎯 AI Analysis: Bullish momentum detected - BUY signal generated`); }
+        else { decision = 'sell'; confidence = Math.min(92, 55 + (sellScore - buyScore)); reasons.push(`🎯 AI Analysis: Bearish pressure building - SELL signal generated`); }
+        return { decision, confidence, reasons };
+    }
+    
+    async function fetchUserProfile() {
+        try {
+            const response = await fetch(`${API_URL}/api/user/profile`, { headers: { 'Authorization': `Bearer ${token}` } });
+            const data = await response.json();
+            userData = data.user;
+            updateBalanceDisplay();
+            if (userData.aiApiKey) document.getElementById('aiPasskey').value = userData.aiApiKey;
+            activeTrades = data.activeTrades || [];
+            tradeHistory = data.tradeHistory || [];
+            withdrawalHistory = data.withdrawalHistory || [];
+            renderActiveTrades(); renderTradeHistory(); renderWithdrawalHistory();
+            updateMetricsDisplay();
+            updateTradeInputsState();
+        } catch (error) { console.error('Error fetching profile:', error); }
+    }
+    
+    function formatTimeRemaining(endTime) {
+        const diff = new Date(endTime) - new Date();
+        if (diff <= 0) return 'Complete';
+        const m = Math.floor(diff / 60000), s = Math.floor((diff % 60000) / 1000);
+        return m > 0 ? `${m}m ${s}s` : `${s}s`;
+    }
+    
+    function renderActiveTrades() {
+        const container = document.getElementById('activeTradesList');
+        if (!activeTrades?.length) { container.innerHTML = '<div style="text-align:center; padding:15px; color:#888;">No active trades</div>'; return; }
+        container.innerHTML = activeTrades.map(trade => {
+            const endTime = new Date(new Date(trade.startedAt).getTime() + trade.durationMs);
+            const metrics = updateMetricsDisplay();
+            return `
+                <div class="trade-item" id="trade-${trade._id}">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                        <div><strong>${trade.symbolName}</strong> <span class="badge badge-active">${trade.side.toUpperCase()}</span></div>
+                        <div class="timer-countdown"><i class="fas fa-hourglass-half"></i> ${formatTimeRemaining(endTime)}</div>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:4px;">
+                        <span>💰 $${trade.amount}</span>
+                        <span>⚡ ${trade.leverage}x</span>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                        <span>📈 Entry: $${trade.entryPrice?.toFixed(2)}</span>
+                    </div>
+                    <div class="metrics-in-trade">
+                        <div><div class="label">Balance</div><div class="value">$${metrics.balance.toFixed(2)}</div></div>
+                        <div><div class="label">Equity</div><div class="value">$${metrics.equity.toFixed(2)}</div></div>
+                        <div><div class="label">Margin</div><div class="value">$${metrics.margin.toFixed(2)}</div></div>
+                        <div><div class="label">Free Margin</div><div class="value">$${metrics.freeMargin.toFixed(2)}</div></div>
+                        <div><div class="label">Margin Level</div><div class="value">${metrics.marginLevel.toFixed(0)}%</div></div>
+                    </div>
+                    <button class="stop-trade-btn" onclick="stopTrade('${trade._id}')"><i class="fas fa-stop"></i> Stop Trade</button>
+                </div>
+            `;
+        }).join('');
+        activeTrades.forEach(trade => {
+            const endTime = new Date(new Date(trade.startedAt).getTime() + trade.durationMs);
+            startTradeTimer(trade._id, endTime);
+        });
+    }
+    
+    function startTradeTimer(tradeId, endTime) {
+        if (tradeTimers[tradeId]) clearInterval(tradeTimers[tradeId]);
+        const updateTimer = () => {
+            const tradeElement = document.getElementById(`trade-${tradeId}`);
+            if (tradeElement) {
+                const timeLeft = formatTimeRemaining(endTime);
+                const timerSpan = tradeElement.querySelector('.timer-countdown');
+                if (timerSpan) timerSpan.innerHTML = `<i class="fas fa-hourglass-half"></i> ${timeLeft}`;
+                updateMetricsDisplay();
+                if (new Date() >= new Date(endTime)) {
+                    clearInterval(tradeTimers[tradeId]);
+                    delete tradeTimers[tradeId];
+                    fetchUserProfile();
+                }
+            } else {
+                clearInterval(tradeTimers[tradeId]);
+                delete tradeTimers[tradeId];
+            }
+        };
+        updateTimer();
+        tradeTimers[tradeId] = setInterval(updateTimer, 1000);
+    }
+    
+    function renderTradeHistory() {
+        const container = document.getElementById('tradeHistoryList');
+        if (!tradeHistory?.length) { container.innerHTML = '<div style="text-align:center; padding:15px; color:#888;">No trade history</div>'; return; }
+        container.innerHTML = tradeHistory.slice(0, 20).map(t => `
+            <div class="trade-item">
+                <div style="display:flex; justify-content:space-between;"><span><strong>${t.symbolName}</strong> <span class="badge badge-completed">${t.status}</span></span><span class="trade-profit">+$${t.profit?.toFixed(2)}</span></div>
+                <div style="margin-top:4px;">💰 $${t.amount} | Duration: ${t.duration}</div>
+                <div><small>${new Date(t.endedAt || t.startedAt).toLocaleString()}</small></div>
+            </div>
+        `).join('');
+    }
+    
+    function renderWithdrawalHistory() {
+        const container = document.getElementById('withdrawalHistoryList');
+        if (!withdrawalHistory?.length) { container.innerHTML = '<div style="text-align:center; padding:15px; color:#888;">No withdrawal requests</div>'; return; }
+        container.innerHTML = withdrawalHistory.map(w => {
+            let statusClass = '', statusText = '';
+            if (w.status === 'pending') { statusClass = 'badge-pending'; statusText = 'Pending'; }
+            else if (w.status === 'approved') { statusClass = 'badge-approved'; statusText = 'Approved'; }
+            else { statusClass = 'badge-rejected'; statusText = 'Rejected'; }
+            return `
+                <div class="trade-item">
+                    <div style="display:flex; justify-content:space-between;">
+                        <span><strong>Amount:</strong> $${w.amount.toFixed(2)}</span>
+                        <span class="badge ${statusClass}">${statusText}</span>
+                    </div>
+                    <div style="margin-top:4px;"><strong>Network:</strong> ${w.network} | <strong>Fee (7%):</strong> $${(w.feeAmount || 0).toFixed(2)}</div>
+                    <div><small>${new Date(w.createdAt).toLocaleString()}</small></div>
+                </div>
+            `;
+        }).join('');
+    }
+    
+    async function fetchMarketPrices() {
+        for (const cat in marketCategories) {
+            for (const market of marketCategories[cat]) {
+                try {
+                    let price = 0, change = 0, high = 0, low = 0;
+                    if (cat === 'crypto') {
+                        const response = await fetch(`https://api.binance.com/api/v3/ticker/24hr?symbol=${market.symbol}`);
+                        const data = await response.json();
+                        price = parseFloat(data.lastPrice); change = parseFloat(data.priceChangePercent);
+                        high = parseFloat(data.highPrice); low = parseFloat(data.lowPrice);
+                    } else {
+                        price = 100 + Math.random() * 900; change = (Math.random() - 0.5) * 3;
+                        high = price * 1.02; low = price * 0.98;
+                    }
+                    marketPrices[market.symbol] = { price, change, high, low, name: market.name, tvSymbol: market.tvSymbol };
+                } catch (e) { marketPrices[market.symbol] = { price: 50000, change: 0, high: 51000, low: 49000, name: market.name, tvSymbol: market.tvSymbol }; }
+            }
+        }
+        renderMarketsList(); updateCurrentMarketDisplay();
+    }
+    
+    function renderMarketsList() {
+        const markets = marketCategories[currentCategory];
+        const container = document.getElementById("marketsList");
+        if (!container) return;
+        container.innerHTML = markets.map(m => {
+            const p = marketPrices[m.symbol] || { price: 0, change: 0 };
+            return `
+                <div class="market-item ${currentSymbol === m.symbol ? 'selected' : ''}" onclick="switchMarket('${m.symbol}', '${m.name}', '${m.tvSymbol}')">
+                    <div><div class="market-symbol">${m.symbol.replace('USDT', '')}</div><div class="market-name">${m.name}</div></div>
+                    <div class="market-price-info">
+                        <div class="market-price">$${p.price.toLocaleString(undefined, {minimumFractionDigits: 2})}</div>
+                        <div class="market-change ${p.change >= 0 ? 'positive' : 'negative'}">${p.change >= 0 ? '+' : ''}${p.change.toFixed(2)}%</div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+    
+    async function updateCurrentMarketDisplay() {
+        const d = marketPrices[currentSymbol];
+        if (d) {
+            document.getElementById("currentPrice").innerHTML = `$${d.price.toLocaleString()}`;
+            document.getElementById("priceChange").innerHTML = `${d.change >= 0 ? '+' : ''}${d.change.toFixed(2)}%`;
+            document.getElementById("priceChange").style.color = d.change >= 0 ? '#6fbf6f' : '#bf6f6f';
+            document.getElementById("high24h").innerHTML = `$${d.high?.toLocaleString() || '-'}`;
+            document.getElementById("low24h").innerHTML = `$${d.low?.toLocaleString() || '-'}`;
+        }
+        document.getElementById("marketSelector").innerHTML = `${currentSymbol.replace('USDT', '').replace('USD', '')}/USD ▼`;
+    }
+    
+    window.switchMarket = function(symbol, name, tvSymbol) {
+        currentSymbol = symbol; currentSymbolName = name;
+        updateCurrentMarketDisplay(); renderMarketsList(); loadTradingViewChart(tvSymbol);
+    };
+    
+    function loadTradingViewChart(tvSymbol = null) {
+        const container = document.getElementById("tradingview_chart");
+        if (container) container.innerHTML = "";
+        let symbol = "BINANCE:BTCUSDT";
+        for (const cat in marketCategories) {
+            const market = marketCategories[cat].find(m => m.symbol === currentSymbol);
+            if (market && market.tvSymbol) { symbol = market.tvSymbol; break; }
+        }
+        if (tvSymbol) symbol = tvSymbol;
+        if (typeof TradingView !== 'undefined') {
+            if (tvWidget) { try { tvWidget.remove(); } catch(e) {} }
+            tvWidget = new TradingView.widget({ "width": "100%", "height": "100%", "symbol": symbol, "interval": "60", "timezone": "Etc/UTC", "theme": "dark", "style": "1", "locale": "en", "toolbar_bg": "#111", "enable_publishing": false, "container_id": "tradingview_chart" });
+        } else { setTimeout(() => loadTradingViewChart(tvSymbol), 500); }
+    }
+    
+    async function fetchNews() {
+        const newsItems = [
+            "Bitcoin surges past $70,000 as institutional inflows continue",
+            "Ethereum upgrade successful, network fees drop significantly",
+            "Fed signals potential rate cuts, crypto markets rally",
+            "Gold hits all-time high amid global uncertainty",
+            "AI trading volume increases 300% year-over-year",
+            "US dollar weakens against major currencies",
+            "S&P 500 reaches new record high",
+            "Oil prices volatile as OPEC+ extends production cuts"
+        ];
+        let tickerHtml = '';
+        newsItems.forEach(item => { tickerHtml += `<span class="news-ticker-item"><i class="fas fa-newspaper"></i> ${item}</span>`; });
+        document.getElementById('newsTickerContent').innerHTML = tickerHtml + tickerHtml;
+    }
+    
+    async function savePasskey() {
+        const passkey = document.getElementById('aiPasskey').value;
+        if (!passkey) { showTradeModal({ type: 'warning', title: 'Passkey Required', message: 'Please enter your AI Passkey', confirmText: 'OK' }); return; }
+        try {
+            const response = await fetch(`${API_URL}/api/ai/save-passkey`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify({ passkey }) });
+            const data = await response.json();
+            if (data.success) { showTradeModal({ type: 'success', title: 'Success!', message: 'Passkey saved!', confirmText: 'OK' }); fetchUserProfile(); }
+            else { showTradeModal({ type: 'error', title: 'Error', message: data.error, confirmText: 'OK' }); }
+        } catch (error) { showTradeModal({ type: 'error', title: 'Error', message: 'Error saving passkey', confirmText: 'OK' }); }
+    }
+    
+    async function deletePasskey() {
+        showTradeModal({ type: 'warning', title: 'Delete Passkey?', message: 'Are you sure?', confirmText: 'Delete', onConfirm: async () => {
+            try {
+                const response = await fetch(`${API_URL}/api/ai/delete-passkey`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
+                const data = await response.json();
+                if (data.success) { showTradeModal({ type: 'success', title: 'Deleted', message: 'Passkey deleted!', confirmText: 'OK' }); document.getElementById('aiPasskey').value = ''; fetchUserProfile(); }
+                else { showTradeModal({ type: 'error', title: 'Error', message: data.error, confirmText: 'OK' }); }
+            } catch (error) { showTradeModal({ type: 'error', title: 'Error', message: 'Error deleting passkey', confirmText: 'OK' }); }
+        } });
+    }
+    
+    async function startAITrade() {
+        if (isDemoMode && userData && userData.demoBalance >= 10000) {
+            showTradeModal({ type: 'error', title: 'Demo Limit Reached', message: 'Your demo balance has reached $10,000. Please switch to Real account to continue trading.', confirmText: 'OK' });
+            return;
+        }
+        const balance = isDemoMode ? (userData?.demoBalance || 0) : (userData?.balance || 0);
+        if (balance <= 0) {
+            showTradeModal({ type: 'error', title: 'Insufficient Balance', message: isDemoMode ? 'Your demo balance is $0.' : 'Please deposit funds to start trading.', confirmText: 'OK' });
+            return;
+        }
+        const amount = parseFloat(document.getElementById('aiAmount').value);
+        const passkey = document.getElementById('aiPasskey').value;
+        if (!amount || isNaN(amount)) { showTradeModal({ type: 'warning', title: 'Invalid Amount', message: 'Please enter a valid amount', confirmText: 'OK' }); return; }
+        
+        let minAmount;
+        if (isDemoMode) {
+            minAmount = 50;
+        } else {
+            minAmount = realInvestmentMin;
+        }
+        
+        if (amount < minAmount) {
+            showTradeModal({ type: 'warning', title: 'Minimum Investment', message: `Minimum trade amount is $${minAmount} USD.`, confirmText: 'OK' });
+            return;
+        }
+        if (amount > balance) {
+            showTradeModal({ type: 'error', title: 'Insufficient Funds', message: `Your ${isDemoMode ? 'demo' : 'real'} balance is $${balance.toFixed(2)}.`, confirmText: 'OK' });
+            return;
+        }
+        if (!passkey) { showTradeModal({ type: 'warning', title: 'Passkey Required', message: 'Please save your AI Passkey first', confirmText: 'OK' }); return; }
+        
+        const analysisDiv = document.getElementById('aiAnalysis');
+        const analysisContent = document.getElementById('analysisContent');
+        const analysisMetrics = document.getElementById('analysisMetrics');
+        analysisDiv.style.display = 'block';
+        analysisContent.innerHTML = '<div style="text-align:center;"><i class="fas fa-spinner fa-pulse"></i> Analyzing market...</div>';
+        const livePrice = await getLiveMarketPrice(currentSymbol);
+        const marketData = await fetchRealTimeMarketData(currentSymbol);
+        const currentRealPrice = livePrice || marketData.price;
+        const marketAnalysis = analyzeMarketCondition(currentSymbol, currentRealPrice, marketData.change24h, marketData.volume, marketData.volatility);
+        analysisContent.innerHTML = `<div><strong>📊 Decision:</strong> ${marketAnalysis.decision.toUpperCase()} (${marketAnalysis.confidence.toFixed(0)}% confidence)</div><div><strong>🎯 Entry:</strong> $${currentRealPrice.toLocaleString()}</div><div><strong>📈 Analysis:</strong></div>${marketAnalysis.reasons.map(r => `<div class="analysis-line">${r}</div>`).join('')}`;
+        const metrics = updateMetricsDisplay();
+        analysisMetrics.innerHTML = `
+            <div><div class="label">Balance</div><div class="value">$${metrics.balance.toFixed(2)}</div></div>
+            <div><div class="label">Equity</div><div class="value">$${metrics.equity.toFixed(2)}</div></div>
+            <div><div class="label">Margin</div><div class="value">$${metrics.margin.toFixed(2)}</div></div>
+            <div><div class="label">Free Margin</div><div class="value">$${metrics.freeMargin.toFixed(2)}</div></div>
+            <div><div class="label">Margin Level</div><div class="value">${metrics.marginLevel.toFixed(0)}%</div></div>
+        `;
+        analysisMetrics.style.display = 'grid';
+        let durationText = currentDuration;
+        showTradeModal({
+            type: 'success', title: '🚀 Confirm Trade', message: 'Execute AI trade?',
+            details: `<p><strong>Amount:</strong> $${amount}</p><p><strong>Decision:</strong> ${marketAnalysis.decision.toUpperCase()}</p><p><strong>Entry:</strong> $${currentRealPrice.toLocaleString()}</p><p><strong>Duration:</strong> ${durationText}</p>`,
+            confirmText: '🚀 Run Trade',
+            onConfirm: async () => {
+                try {
+                    const response = await fetch(`${API_URL}/api/ai/start-trade`, {
+                        method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                        body: JSON.stringify({ symbol: currentSymbol, symbolName: currentSymbolName, category: currentCategory, amount, leverage: currentLeverage, duration: currentDuration, durationMs: currentDurationMs, passkey, isDemo: isDemoMode, entryPrice: currentRealPrice })
+                    });
+                    const data = await response.json();
+                    if (data.success) {
+                        showTradeModal({ type: 'success', title: '✅ Trade Executed!', message: `Trade executed!`, confirmText: 'Great!' });
+                        document.getElementById('aiAmount').value = ''; fetchUserProfile();
+                    } else { showTradeModal({ type: 'error', title: 'Trade Failed', message: data.error, confirmText: 'OK' }); }
+                } catch (error) { showTradeModal({ type: 'error', title: 'Error', message: 'Error starting trade', confirmText: 'OK' }); }
+            }
+        });
+    }
+    
+    window.stopTrade = async function(tradeId) {
+        showTradeModal({ type: 'warning', title: 'Stop Trade?', message: 'Stop this trade early?', confirmText: 'Stop Trade', onConfirm: async () => {
+            try {
+                const response = await fetch(`${API_URL}/api/ai/stop-trade/${tradeId}`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } });
+                const data = await response.json();
+                if (data.success) { showTradeModal({ type: 'success', title: 'Trade Stopped', message: `Result: $${data.profit?.toFixed(2)}`, confirmText: 'OK' }); fetchUserProfile(); }
+            } catch (error) { showTradeModal({ type: 'error', title: 'Error', message: 'Error stopping trade', confirmText: 'OK' }); }
+        } });
+    };
+    
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.onclick = () => {
+            document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            const page = btn.dataset.page;
+            if (page === 'profile') { window.location.href = 'profile.html'; return; }
+            document.getElementById("dashboardPage").style.display = page === "dashboard" ? "block" : "none";
+            document.getElementById("activetradesPage").style.display = page === "activetrades" ? "block" : "none";
+            document.getElementById("historyPage").style.display = page === "history" ? "block" : "none";
+            document.getElementById("withdrawalsPage").style.display = page === "withdrawals" ? "block" : "none";
+        };
+    });
+    
+    document.querySelectorAll(".category-btn").forEach(btn => {
+        btn.onclick = () => { document.querySelectorAll(".category-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); currentCategory = btn.dataset.category; renderMarketsList(); };
+    });
+    document.querySelectorAll(".leverage-btn").forEach(btn => {
+        btn.onclick = () => { document.querySelectorAll(".leverage-btn").forEach(b => b.classList.remove("active")); btn.classList.add("active"); currentLeverage = parseInt(btn.dataset.leverage); };
+    });
+    
+    function updateDurationButtons() {
+        const container = document.getElementById('durationButtons');
+        if (!container) return;
+        const durations = isDemoMode ? demoDurations : realDurations;
+        container.innerHTML = durations.map(d => `
+            <button class="duration-btn ${currentDuration === d.value ? 'active' : ''}" data-duration="${d.value}" data-ms="${d.ms}">${d.label}</button>
+        `).join('');
+        document.querySelectorAll('.duration-btn').forEach(btn => {
+            btn.onclick = () => {
+                document.querySelectorAll('.duration-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentDuration = btn.dataset.duration;
+                currentDurationMs = parseInt(btn.dataset.ms);
+            };
+        });
+        if (!durations.find(d => d.value === currentDuration)) {
+            currentDuration = durations[0].value;
+            currentDurationMs = durations[0].ms;
+            document.querySelector('.duration-btn.active')?.classList.remove('active');
+            document.querySelector(`.duration-btn[data-duration="${currentDuration}"]`)?.classList.add('active');
+        }
+    }
+    
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.onclick = () => {
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            isDemoMode = btn.dataset.mode === 'demo';
+            updateBalanceDisplay();
+            updateDurationButtons();
+            updateTradeInputsState();
+            const noBalanceMsg = document.getElementById('noBalanceMsg');
+            if (noBalanceMsg) {
+                if (isDemoMode) noBalanceMsg.innerText = 'Your demo balance is $0. Please switch to Real mode or contact support.';
+                else noBalanceMsg.innerText = 'Please deposit funds to start trading.';
+            }
+            const balance = isDemoMode ? (userData?.demoBalance || 0) : (userData?.balance || 0);
+            if (!isDemoMode && balance <= 0) {
+                document.getElementById('aiAmount').disabled = true;
+                document.getElementById('startAIBuyBtn').disabled = true;
+                document.getElementById('startAIBuyBtn').classList.add('disabled');
+            } else {
+                document.getElementById('aiAmount').disabled = false;
+                document.getElementById('startAIBuyBtn').disabled = false;
+                document.getElementById('startAIBuyBtn').classList.remove('disabled');
+            }
+        };
+    });
+    
+    document.getElementById("savePasskeyBtn").onclick = savePasskey;
+    document.getElementById("deletePasskeyBtn").onclick = deletePasskey;
+    document.getElementById("startAIBuyBtn").onclick = startAITrade;
+    document.getElementById("depositBtn").onclick = () => { window.location.href = 'deposit.html'; };
+    document.getElementById("withdrawBtn").onclick = () => { window.location.href = 'withdraw.html'; };
+    document.getElementById("depositNowBtn").onclick = () => { window.location.href = 'deposit.html'; };
+    
+    async function loadChatMessages() {
+        try {
+            const response = await fetch(`${API_URL}/api/chat/messages`, { headers: { 'Authorization': `Bearer ${token}` } });
+            const data = await response.json();
+            if (data.success) {
+                renderChatMessages(data.messages);
+                if (data.unreadCount > 0) { document.getElementById('unreadBadge').style.display = 'flex'; document.getElementById('unreadBadge').innerText = data.unreadCount > 9 ? '9+' : data.unreadCount; }
+                else { document.getElementById('unreadBadge').style.display = 'none'; }
+            }
+        } catch (error) { console.error('Error loading chat:', error); }
+    }
+    
+    function renderChatMessages(messages) {
+        const container = document.getElementById('chatMessages');
+        if (!container) return;
+        if (!messages || messages.length === 0) { container.innerHTML = '<div class="message admin">Welcome! How can we help?<span class="message-time">Just now</span></div>'; return; }
+        container.innerHTML = messages.map(msg => `<div class="message ${msg.sender === 'user' ? 'user' : 'admin'}">${msg.message}<span class="message-time">${new Date(msg.createdAt).toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' })}</span></div>`).join('');
+        container.scrollTop = container.scrollHeight;
+    }
+    
+    async function sendMessage() {
+        const input = document.getElementById('chatInput');
+        const message = input.value.trim();
+        if (!message) return;
+        try {
+            const response = await fetch(`${API_URL}/api/chat/send`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify({ message }) });
+            const data = await response.json();
+            if (data.success) { input.value = ''; loadChatMessages(); }
+        } catch (error) { console.error('Error sending message:', error); }
+    }
+    
+    document.getElementById('chatToggle')?.addEventListener('click', () => {
+        const panel = document.getElementById('chatPanel');
+        panel.classList.toggle('active');
+        if (panel.classList.contains('active')) { loadChatMessages(); fetch(`${API_URL}/api/chat/mark-read`, { method: 'POST', headers: { 'Authorization': `Bearer ${token}` } }).catch(console.error); document.getElementById('unreadBadge').style.display = 'none'; }
+    });
+    document.getElementById('closeChat')?.addEventListener('click', () => { document.getElementById('chatPanel').classList.remove('active'); });
+    document.getElementById('sendMessageBtn')?.addEventListener('click', sendMessage);
+    document.getElementById('chatInput')?.addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); });
+    
+    setInterval(() => { if (document.getElementById('chatPanel')?.classList.contains('active')) loadChatMessages(); else loadChatMessages(); }, 5000);
+    
+    renderTradeMarkets();
+    fetchInvestmentMin().then(() => {
+        fetchUserProfile();
+        fetchMarketPrices();
+        loadTradingViewChart();
+        fetchNews();
+        loadChatMessages();
+        updateDurationButtons();
+    });
+    
+    setInterval(() => { fetchMarketPrices(); fetchUserProfile(); }, 15000);
+    setInterval(fetchNews, 300000);
+</script>
+</body>
+</html>

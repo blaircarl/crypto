@@ -3,8 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Deposit Funds | Algon Flow</title>
+    <title>Deposit Funds | Lucid Algorithms</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
     <style>
         * {
             margin: 0;
@@ -14,119 +15,182 @@
         }
 
         body {
-            background: #0a0e17;
-            color: #e0e3eb;
+            background: #0a0a0a;
+            color: #e0e0e0;
             min-height: 100vh;
         }
 
         .container {
-            max-width: 550px;
+            max-width: 600px;
             margin: 0 auto;
-            padding: 80px 16px 40px;
+            padding: 70px 16px 40px;
         }
 
         .deposit-card {
-            background: #0f1322;
+            background: #111;
             border-radius: 24px;
-            border: 1px solid rgba(45,212,191,0.3);
-            padding: 28px;
+            border: 1px solid #333;
+            padding: 24px;
         }
 
         .deposit-card h1 {
             font-size: 28px;
             margin-bottom: 8px;
             text-align: center;
-            color: #2dd4bf;
+            color: #ccc;
         }
 
         .subtitle {
             text-align: center;
-            color: #8a92b0;
+            color: #888;
             margin-bottom: 25px;
             font-size: 13px;
         }
 
-        .amount-input-section {
-            margin-bottom: 25px;
+        .kyc-warning {
+            background: rgba(191,111,111,0.15);
+            border: 1px solid #bf6f6f;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
         }
 
-        .amount-input-section label {
+        .kyc-warning i {
+            font-size: 48px;
+            color: #bf6f6f;
+            margin-bottom: 10px;
+        }
+
+        .kyc-warning h3 {
+            color: #bf6f6f;
+            margin-bottom: 10px;
+        }
+
+        .kyc-warning p {
+            color: #aaa;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .verify-btn {
+            background: linear-gradient(135deg, #6f6fbf, #4a4a8f);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .kyc-pending {
+            background: rgba(191,191,111,0.15);
+            border: 1px solid #bfbf6f;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .kyc-pending i {
+            font-size: 48px;
+            color: #bfbf6f;
+            margin-bottom: 10px;
+        }
+
+        .kyc-pending h3 {
+            color: #bfbf6f;
+            margin-bottom: 10px;
+        }
+
+        .kyc-pending p {
+            color: #aaa;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .amount-section {
+            background: #1a1a1a;
+            border-radius: 16px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid #333;
+        }
+
+        .amount-section label {
             display: block;
+            font-size: 12px;
+            color: #888;
             margin-bottom: 8px;
-            font-weight: 600;
-            color: #2dd4bf;
         }
 
         .amount-input {
             width: 100%;
-            padding: 16px;
-            background: #1a1f30;
-            border: 1px solid #2d3748;
+            padding: 14px;
+            background: #2a2a2a;
+            border: 1px solid #444;
             border-radius: 12px;
             color: white;
-            font-size: 24px;
-            font-weight: 700;
+            font-size: 18px;
+            font-weight: 600;
             text-align: center;
         }
 
         .amount-input:focus {
             outline: none;
-            border-color: #2dd4bf;
+            border-color: #6fbf6f;
         }
 
-        .preset-amounts {
-            display: flex;
-            gap: 10px;
-            margin-top: 15px;
-            flex-wrap: wrap;
-            justify-content: center;
+        .email-display {
+            background: #1a1a1a;
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 13px;
+            color: #aaa;
+            border: 1px solid #333;
         }
 
-        .preset-btn {
-            background: #1a1f30;
-            border: 1px solid #2d3748;
-            padding: 8px 20px;
-            border-radius: 30px;
-            color: white;
-            cursor: pointer;
-            transition: 0.2s;
-            font-weight: 600;
-        }
-
-        .preset-btn:hover {
-            border-color: #2dd4bf;
-            color: #2dd4bf;
+        .email-display i {
+            margin-right: 8px;
+            color: #6fbf6f;
         }
 
         .network-tabs {
             display: flex;
-            gap: 12px;
-            margin-bottom: 25px;
-            border-bottom: 1px solid rgba(45,212,191,0.2);
-            padding-bottom: 15px;
             flex-wrap: wrap;
-            justify-content: center;
+            gap: 8px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 15px;
         }
 
         .tab-btn {
-            background: #1a1f30;
+            background: #2a2a2a;
             border: none;
-            padding: 10px 24px;
+            padding: 10px 18px;
             border-radius: 30px;
-            color: #8a92b0;
+            color: #888;
             cursor: pointer;
             font-weight: 600;
-            font-size: 14px;
+            font-size: 13px;
             transition: 0.2s;
         }
 
         .tab-btn i {
-            margin-right: 8px;
+            margin-right: 6px;
         }
 
         .tab-btn.active {
-            background: linear-gradient(135deg, #2dd4bf, #00c6fb);
-            color: #0a0e17;
+            background: #555;
+            color: white;
+        }
+
+        .tab-btn:hover {
+            background: #444;
+            color: #ccc;
         }
 
         .wallet-panel {
@@ -143,17 +207,28 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
+        .network-badge {
+            display: inline-block;
+            background: rgba(100,100,100,0.2);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            color: #aaa;
+            margin-bottom: 15px;
+        }
+
         .address-container {
-            background: #1a1f30;
+            background: #1a1a1a;
             border-radius: 16px;
             padding: 18px;
             margin-bottom: 20px;
-            border: 1px solid rgba(45,212,191,0.2);
+            border: 1px solid #333;
+            word-break: break-all;
         }
 
         .address-label {
             font-size: 11px;
-            color: #8a92b0;
+            color: #888;
             margin-bottom: 8px;
             text-transform: uppercase;
             letter-spacing: 1px;
@@ -161,21 +236,21 @@
 
         .address-value {
             font-family: monospace;
-            font-size: 14px;
-            color: #2dd4bf;
-            background: #0f1322;
-            padding: 14px;
-            border-radius: 12px;
+            font-size: 13px;
+            color: #ccc;
+            background: #2a2a2a;
+            padding: 12px;
+            border-radius: 10px;
             margin-bottom: 12px;
             word-break: break-all;
         }
 
         .copy-btn {
-            background: #2d3748;
-            border: 1px solid rgba(45,212,191,0.3);
-            padding: 12px 16px;
-            border-radius: 12px;
-            color: #2dd4bf;
+            background: #2a2a2a;
+            border: 1px solid #555;
+            padding: 10px 16px;
+            border-radius: 10px;
+            color: #ccc;
             cursor: pointer;
             font-size: 13px;
             font-weight: 600;
@@ -184,298 +259,523 @@
         }
 
         .copy-btn:hover {
-            background: rgba(45,212,191,0.15);
-            border-color: #2dd4bf;
+            background: #3a3a3a;
+            border-color: #888;
         }
 
-        .submit-btn {
-            width: 100%;
-            padding: 16px;
-            background: linear-gradient(135deg, #2dd4bf, #00c6fb);
-            border: none;
-            border-radius: 12px;
-            color: #0a0e17;
-            font-weight: 700;
-            font-size: 18px;
-            cursor: pointer;
-            margin-top: 10px;
-            transition: 0.2s;
+        .copy-btn.copied {
+            background: #6fbf6f;
+            color: white;
+            border-color: #6fbf6f;
         }
 
-        .submit-btn:disabled {
-            opacity: 0.6;
-            cursor: not-allowed;
-        }
-
-        .status-box {
-            margin-top: 20px;
-            padding: 15px;
-            border-radius: 12px;
+        .qr-container {
+            background: white;
+            padding: 20px;
+            border-radius: 16px;
+            display: inline-block;
+            margin-bottom: 20px;
             text-align: center;
-            display: none;
         }
 
-        .status-box.pending {
-            background: rgba(255, 193, 7, 0.15);
-            border: 1px solid #ffc107;
-            display: block;
+        .qr-placeholder {
+            background: #1a1a1a;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
         }
 
-        .status-box.pending i {
-            color: #ffc107;
-            font-size: 24px;
-            margin-bottom: 8px;
-        }
-
-        .status-box .status-text {
-            font-weight: 700;
-            font-size: 18px;
-            color: #ffc107;
-        }
-
-        .info-box {
-            background: rgba(45,212,191,0.05);
+        .warning-box {
+            background: rgba(191,191,111,0.1);
+            border-left: 4px solid #bfbf6f;
             border-radius: 12px;
             padding: 15px;
             margin: 20px 0;
+        }
+
+        .warning-box p {
+            color: #bfbf6f;
             font-size: 12px;
-            color: #8a92b0;
-            border: 1px solid rgba(45,212,191,0.15);
+            margin: 5px 0;
+        }
+
+        .info-box {
+            background: rgba(100,100,100,0.1);
+            border-radius: 12px;
+            padding: 15px;
+            margin: 15px 0;
+            font-size: 12px;
+            color: #888;
+        }
+
+        .info-box i {
+            margin-right: 8px;
+            color: #aaa;
+        }
+
+        .min-amount {
+            font-size: 12px;
+            color: #6fbf6f;
+            text-align: center;
+            margin: 15px 0;
         }
 
         .back-link {
             display: block;
             text-align: center;
             margin-top: 20px;
-            color: #2dd4bf;
+            color: #999;
             text-decoration: none;
             font-size: 13px;
         }
 
-        .qr-placeholder {
-            background: #1a1f30;
-            border-radius: 20px;
-            padding: 20px;
-            text-align: center;
-            margin-bottom: 20px;
+        .back-link:hover {
+            color: #ccc;
         }
 
-        .qr-container {
-            background: white;
-            padding: 15px;
-            border-radius: 16px;
-            display: inline-block;
+        hr {
+            border-color: #333;
+            margin: 20px 0;
         }
 
-        .loading-spinner {
-            text-align: center;
-            padding: 40px;
-            color: #2dd4bf;
-        }
-
-        .logout-btn {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            background: #ff6b6b;
+        .submit-deposit-btn {
+            background: linear-gradient(135deg, #6fbf6f, #4a8f4a);
             border: none;
-            padding: 10px 20px;
-            border-radius: 30px;
+            padding: 14px;
+            border-radius: 12px;
             color: white;
-            font-weight: 600;
+            font-weight: 700;
+            font-size: 16px;
             cursor: pointer;
-            z-index: 100;
+            width: 100%;
+            margin: 15px 0;
+            transition: 0.2s;
+        }
+
+        .submit-deposit-btn:hover {
+            opacity: 0.9;
+        }
+
+        .submit-deposit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .status-message {
+            padding: 12px;
+            border-radius: 10px;
+            margin: 15px 0;
+            text-align: center;
+            font-size: 13px;
+            display: none;
+        }
+
+        .status-message.success {
+            background: rgba(111,191,111,0.2);
+            border: 1px solid #6fbf6f;
+            color: #6fbf6f;
+            display: block;
+        }
+
+        .status-message.error {
+            background: rgba(191,111,111,0.2);
+            border: 1px solid #bf6f6f;
+            color: #bf6f6f;
+            display: block;
+        }
+
+        .status-message.pending {
+            background: rgba(191,191,111,0.2);
+            border: 1px solid #bfbf6f;
+            color: #bfbf6f;
+            display: block;
+        }
+
+        .loading-wallets {
+            text-align: center;
+            padding: 30px;
+            color: #888;
+        }
+
+        .support-email {
+            text-align: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #333;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .support-email a {
+            color: #6f6fbf;
+            text-decoration: none;
         }
     </style>
 </head>
 <body>
-<button class="logout-btn" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
 <div class="container">
     <div class="deposit-card">
         <h1><i class="fas fa-plus-circle"></i> Deposit Funds</h1>
-        <p class="subtitle">Add funds to your account</p>
+        <p class="subtitle">Submit deposit request and send cryptocurrency</p>
 
-        <div class="amount-input-section">
-            <label><i class="fas fa-dollar-sign"></i> Enter Amount (USD)</label>
-            <input type="number" id="depositAmount" class="amount-input" placeholder="Enter amount" min="50" step="10">
-            <div class="preset-amounts">
-                <button class="preset-btn" data-amount="50">$50</button>
-                <button class="preset-btn" data-amount="100">$100</button>
-                <button class="preset-btn" data-amount="500">$500</button>
-                <button class="preset-btn" data-amount="1000">$1,000</button>
-                <button class="preset-btn" data-amount="5000">$5,000</button>
+        <div class="email-display" id="emailDisplay">
+            <i class="fas fa-envelope"></i> <span id="userEmail">Loading...</span>
+        </div>
+
+        <div id="kycMessageContainer"></div>
+
+        <div id="depositContent" style="display: none;">
+            <div class="amount-section">
+                <label><i class="fas fa-dollar-sign"></i> Deposit Amount (USD)</label>
+                <input type="number" id="depositAmount" class="amount-input" placeholder="Minimum $50" step="1" min="50" value="">
+                <div class="min-amount"><i class="fas fa-info-circle"></i> Minimum Deposit: $50 USD</div>
+            </div>
+
+            <div class="network-tabs" id="networkTabs">
+                <div class="loading-wallets"><i class="fas fa-spinner fa-pulse"></i> Loading wallet addresses...</div>
+            </div>
+
+            <div id="walletPanels"></div>
+
+            <hr>
+
+            <button class="submit-deposit-btn" id="submitDepositBtn">
+                <i class="fas fa-paper-plane"></i> Submit Deposit Request
+            </button>
+
+            <div id="statusMessage" class="status-message"></div>
+
+            <div class="info-box">
+                <i class="fas fa-clock"></i> <strong>Deposit will be processed after admin approval.</strong>
             </div>
         </div>
 
-        <div id="networkTabs" class="network-tabs"></div>
-        <div id="walletPanels"></div>
-
-        <button class="submit-btn" id="submitDepositBtn">
-            <i class="fas fa-paper-plane"></i> Submit Deposit Request
-        </button>
-
-        <div id="statusBox" class="status-box pending" style="display: none;">
-            <i class="fas fa-clock"></i>
-            <div class="status-text">PENDING</div>
+        <div class="support-email">
+            <i class="fas fa-envelope"></i> Email: <a href="mailto:support@lucidalgorithms.com">support@lucidalgorithms.com</a>
         </div>
 
         <a href="dashboard.html" class="back-link"><i class="fas fa-arrow-left"></i> Back to Dashboard</a>
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script>
-    const API_URL = 'https://algon-flow-market.onrender.com';
+    const API_URL = 'https://lucidalgorithms.onrender.com';
     const token = localStorage.getItem('token');
     const user = JSON.parse(localStorage.getItem('user') || '{}');
     
     if (!token) window.location.href = 'index.html';
-    
-    let wallets = [];
-    let currentNetwork = '';
-    
-    function logout() {
-        localStorage.clear();
-        window.location.href = 'index.html';
+
+    document.getElementById('userEmail').innerText = user.email || 'Not available';
+    let selectedNetwork = null;
+    let currentWallets = [];
+
+    function getNetworkDisplayName(network) {
+        const networkNames = {
+            'trc20': 'TRC20 (TRON Network)',
+            'bep20': 'BEP20 (BSC Network)',
+            'erc20': 'ERC20 (Ethereum Network)',
+            'solana': 'Solana Network',
+            'polygon': 'Polygon (MATIC) Network',
+            'arbitrum': 'Arbitrum Network',
+            'optimism': 'Optimism Network',
+            'avalanche': 'Avalanche C-Chain',
+            'fantom': 'Fantom Opera',
+            'bitcoin': 'Bitcoin Network',
+            'litecoin': 'Litecoin Network',
+            'ripple': 'Ripple (XRP) Network',
+            'cardano': 'Cardano Network',
+            'bsc-bep20': 'BSC BEP20',
+            'bsc-usdt': 'BSC (BEP20)'
+        };
+        return networkNames[network] || network.toUpperCase();
     }
-    
-    async function loadWallets() {
+
+    function getCryptoDisplayName(crypto, network) {
+        if (crypto) return crypto;
+        const cryptoNames = {
+            'trc20': 'USDT',
+            'bep20': 'USDT/BNB',
+            'erc20': 'USDT/ETH',
+            'solana': 'USDT/SOL',
+            'polygon': 'USDT/MATIC',
+            'bitcoin': 'BTC'
+        };
+        return cryptoNames[network] || 'USDT';
+    }
+
+    function getShortNetworkName(network) {
+        const shortNames = {
+            'trc20': 'TRC20',
+            'bep20': 'BEP20',
+            'erc20': 'ERC20',
+            'solana': 'SOL',
+            'polygon': 'POLYGON',
+            'arbitrum': 'ARB',
+            'optimism': 'OPT',
+            'avalanche': 'AVAX',
+            'fantom': 'FTM',
+            'bitcoin': 'BTC',
+            'litecoin': 'LTC',
+            'ripple': 'XRP',
+            'cardano': 'ADA',
+            'bsc-bep20': 'BEP20',
+            'bsc-usdt': 'BEP20'
+        };
+        return shortNames[network] || network.toUpperCase();
+    }
+
+    async function checkKYCStatus() {
         try {
-            const response = await fetch(`${API_URL}/api/wallets`);
+            const response = await fetch(`${API_URL}/api/kyc/status`, {
+                headers: { 'Authorization': `Bearer ${token}` }
+            });
             const data = await response.json();
-            if (data.success && data.wallets.length > 0) {
-                wallets = data.wallets;
-                renderNetworkTabs();
-                if (wallets.length > 0) {
-                    currentNetwork = wallets[0].network;
-                    renderWalletPanel(currentNetwork);
-                    generateQRCode(currentNetwork, wallets.find(w => w.network === currentNetwork)?.address);
-                }
+            
+            const kycStatus = data.kycStatus;
+            const container = document.getElementById('kycMessageContainer');
+            const depositContent = document.getElementById('depositContent');
+            
+            if (kycStatus === 'verified') {
+                depositContent.style.display = 'block';
+                loadWalletAddresses();
+            } else if (kycStatus === 'pending') {
+                depositContent.style.display = 'none';
+                container.innerHTML = `
+                    <div class="kyc-pending">
+                        <i class="fas fa-spinner fa-pulse"></i>
+                        <h3>Verification Pending</h3>
+                        <p>Your identity verification is being reviewed by our team.</p>
+                        <p>This usually takes 24-48 hours. You will be notified once verified.</p>
+                        <button class="verify-btn" onclick="window.location.href='profile.html'"><i class="fas fa-id-card"></i> Check Status</button>
+                    </div>
+                `;
+            } else if (kycStatus === 'rejected') {
+                depositContent.style.display = 'none';
+                container.innerHTML = `
+                    <div class="kyc-warning">
+                        <i class="fas fa-times-circle"></i>
+                        <h3>Verification Required</h3>
+                        <p>Your identity verification was rejected. Please resubmit your documents.</p>
+                        <button class="verify-btn" onclick="window.location.href='profile.html'"><i class="fas fa-id-card"></i> Verify Identity</button>
+                    </div>
+                `;
             } else {
-                // Fallback to default wallets if API fails
-                wallets = [
-                    { network: 'USDT-TRC20', address: 'TNM2SREr7uAVbumYbzwXvFCa3TejcXAtGV' },
-                    { network: 'Bitcoin-BTC', address: '1PQAwm2hs4jnjigaMG45RbLbg2UfSPqnqS' }
-                ];
-                renderNetworkTabs();
-                currentNetwork = wallets[0].network;
-                renderWalletPanel(currentNetwork);
-                generateQRCode(currentNetwork, wallets[0].address);
+                depositContent.style.display = 'none';
+                container.innerHTML = `
+                    <div class="kyc-warning">
+                        <i class="fas fa-shield-alt"></i>
+                        <h3>Identity Verification Required</h3>
+                        <p>Please verify your identity before making a deposit.</p>
+                        <p>This is a one-time process required for security and compliance.</p>
+                        <button class="verify-btn" onclick="window.location.href='profile.html'"><i class="fas fa-id-card"></i> Verify Identity</button>
+                    </div>
+                `;
             }
         } catch (error) {
-            console.error('Error loading wallets:', error);
-            // Fallback
-            wallets = [
-                { network: 'USDT-TRC20', address: 'TNM2SREr7uAVbumYbzwXvFCa3TejcXAtGV' },
-                { network: 'Bitcoin-BTC', address: '1PQAwm2hs4jnjigaMG45RbLbg2UfSPqnqS' }
-            ];
-            renderNetworkTabs();
-            currentNetwork = wallets[0].network;
-            renderWalletPanel(currentNetwork);
-            generateQRCode(currentNetwork, wallets[0].address);
+            console.error('Error checking KYC:', error);
+            document.getElementById('kycMessageContainer').innerHTML = `
+                <div class="kyc-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <h3>Error Loading Verification Status</h3>
+                    <p>Please refresh the page or contact support.</p>
+                    <button class="verify-btn" onclick="location.reload()"><i class="fas fa-sync-alt"></i> Refresh</button>
+                </div>
+            `;
         }
     }
-    
-    function renderNetworkTabs() {
-        const container = document.getElementById('networkTabs');
-        if (!container) return;
+
+    async function loadWalletAddresses() {
+        const tabsContainer = document.getElementById('networkTabs');
+        const panelsContainer = document.getElementById('walletPanels');
         
-        container.innerHTML = wallets.map((wallet, index) => `
-            <button class="tab-btn ${index === 0 ? 'active' : ''}" data-network="${wallet.network}">
-                <i class="fas fa-coins"></i> ${wallet.network}
-            </button>
-        `).join('');
+        tabsContainer.innerHTML = '<div class="loading-wallets"><i class="fas fa-spinner fa-pulse"></i> Loading wallet addresses...</div>';
+        panelsContainer.innerHTML = '';
         
-        // Add click handlers
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                currentNetwork = btn.dataset.network;
-                renderWalletPanel(currentNetwork);
-                const wallet = wallets.find(w => w.network === currentNetwork);
-                if (wallet) generateQRCode(currentNetwork, wallet.address);
+        try {
+            const response = await fetch(`${API_URL}/api/wallet-addresses`, {
+                headers: { 'Authorization': `Bearer ${token}`, 'Cache-Control': 'no-cache' }
             });
-        });
+            const data = await response.json();
+            
+            console.log('Wallet addresses loaded:', data);
+            
+            if (data.success && data.addresses && data.addresses.length > 0) {
+                const activeWallets = data.addresses.filter(w => w.isActive === true);
+                if (activeWallets.length > 0) {
+                    currentWallets = activeWallets;
+                    renderNetworkTabs(activeWallets);
+                    renderWalletPanels(activeWallets);
+                    if (activeWallets.length > 0) selectedNetwork = activeWallets[0].network;
+                } else {
+                    showError('No active wallet addresses available.');
+                }
+            } else {
+                showError('Unable to load wallet addresses. Please contact support.');
+            }
+        } catch (error) {
+            console.error('Error loading wallet addresses:', error);
+            showError('Error loading wallet addresses. Please refresh the page.');
+        }
     }
-    
-    function renderWalletPanel(network) {
-        const container = document.getElementById('walletPanels');
-        const wallet = wallets.find(w => w.network === network);
-        if (!wallet) return;
+
+    function showError(message) {
+        const tabsContainer = document.getElementById('networkTabs');
+        tabsContainer.innerHTML = `<div class="error-message" style="padding:20px; text-align:center; color:#bf6f6f;">${message}</div>`;
+    }
+
+    function renderNetworkTabs(wallets) {
+        const tabsContainer = document.getElementById('networkTabs');
+        tabsContainer.innerHTML = wallets.map((wallet, index) => {
+            const cryptoName = getCryptoDisplayName(wallet.crypto, wallet.network);
+            let icon = 'fab fa-bitcoin';
+            if (cryptoName === 'USDT' || cryptoName === 'USDC') icon = 'fas fa-coins';
+            else if (cryptoName === 'ETH') icon = 'fab fa-ethereum';
+            else if (cryptoName === 'BNB') icon = 'fab fa-bitcoin';
+            
+            return `
+                <button class="tab-btn ${index === 0 ? 'active' : ''}" data-network="${wallet.network}" onclick="switchNetwork('${wallet.network}')">
+                    <i class="${icon}"></i> ${cryptoName} (${getShortNetworkName(wallet.network)})
+                </button>
+            `;
+        }).join('');
+    }
+
+    function renderWalletPanels(wallets) {
+        const panelsContainer = document.getElementById('walletPanels');
+        panelsContainer.innerHTML = wallets.map((wallet, index) => {
+            const displayName = getNetworkDisplayName(wallet.network);
+            const cryptoName = getCryptoDisplayName(wallet.crypto, wallet.network);
+            return `
+                <div id="panel-${wallet.network}" class="wallet-panel ${index === 0 ? 'active' : ''}">
+                    <div class="network-badge">
+                        <i class="fas fa-network-wired"></i> Network: ${displayName}
+                    </div>
+                    <div class="address-container">
+                        <div class="address-label">📌 ${cryptoName} Wallet Address</div>
+                        <div class="address-value" id="address-${wallet.network}">${wallet.address}</div>
+                        <button class="copy-btn" onclick="copyAddress('address-${wallet.network}')">
+                            <i class="fas fa-copy"></i> Copy Address
+                        </button>
+                    </div>
+                    <div class="qr-placeholder">
+                        <div id="qrcode-${wallet.network}" class="qr-container"></div>
+                    </div>
+                    <div class="min-amount">
+                        <i class="fas fa-info-circle"></i> Minimum Deposit: $50 USD equivalent in ${cryptoName}
+                    </div>
+                    <div class="warning-box">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p><strong>⚠️ IMPORTANT:</strong> Send ONLY ${cryptoName} on ${displayName} to this address.</p>
+                        <p>Sending any other cryptocurrency or using wrong network may result in permanent loss of funds.</p>
+                    </div>
+                </div>
+            `;
+        }).join('');
         
-        container.innerHTML = `
-            <div class="wallet-panel active">
-                <div class="address-container">
-                    <div class="address-label">📌 ${network} Wallet Address</div>
-                    <div class="address-value" id="wallet-address">${wallet.address}</div>
-                    <button class="copy-btn" onclick="copyAddress()">
-                        <i class="fas fa-copy"></i> Copy Address
-                    </button>
-                </div>
-                <div class="qr-placeholder">
-                    <div id="qrcode-container" class="qr-container"></div>
-                </div>
-                <div class="info-box">
-                    <i class="fas fa-info-circle"></i> Send ONLY ${network} to this address. Minimum deposit is $50 USD.
-                </div>
-            </div>
-        `;
+        wallets.forEach(wallet => generateQRCode(wallet.network, wallet.address));
     }
-    
+
     function generateQRCode(network, address) {
-        const container = document.getElementById('qrcode-container');
-        if (!container) return;
-        
-        container.innerHTML = '';
-        if (typeof QRCode !== 'undefined') {
-            new QRCode(container, {
-                text: address,
-                width: 180,
-                height: 180,
-                colorDark: '#000000',
-                colorLight: '#ffffff'
-            });
-        } else {
-            container.innerHTML = '<div style="color:#8a92b0;">QR code loading...</div>';
+        const qrContainer = document.getElementById(`qrcode-${network}`);
+        if (qrContainer) {
+            qrContainer.innerHTML = '';
+            try {
+                new QRCode(qrContainer, {
+                    text: address,
+                    width: 180,
+                    height: 180,
+                    colorDark: '#000000',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            } catch(e) {
+                console.error('QR generation error:', e);
+                qrContainer.innerHTML = '<div style="color:#888;">QR code unavailable</div>';
+            }
         }
     }
-    
-    window.copyAddress = function() {
-        const addressElement = document.getElementById('wallet-address');
-        if (addressElement) {
-            const address = addressElement.innerText;
-            navigator.clipboard.writeText(address).then(() => {
-                const btns = document.querySelectorAll('.copy-btn');
-                btns.forEach(btn => {
-                    const originalText = btn.innerHTML;
-                    btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
-                    setTimeout(() => btn.innerHTML = originalText, 2000);
-                });
-            });
-        }
+
+    window.switchNetwork = function(network) {
+        selectedNetwork = network;
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            if (btn.dataset.network === network) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+        document.querySelectorAll('.wallet-panel').forEach(panel => {
+            if (panel.id === `panel-${network}`) {
+                panel.classList.add('active');
+            } else {
+                panel.classList.remove('active');
+            }
+        });
     };
-    
-    // Preset amounts
-    document.querySelectorAll('.preset-btn').forEach(btn => {
-        btn.onclick = () => {
-            document.getElementById('depositAmount').value = btn.dataset.amount;
+
+    window.copyAddress = function(elementId) {
+        const addressElement = document.getElementById(elementId);
+        if (!addressElement) return;
+        const address = addressElement.innerText;
+        navigator.clipboard.writeText(address).then(() => {
+            const container = addressElement.closest('.address-container');
+            const copyBtn = container.querySelector('.copy-btn');
+            const originalText = copyBtn.innerHTML;
+            copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+            copyBtn.classList.add('copied');
+            setTimeout(() => {
+                copyBtn.innerHTML = originalText;
+                copyBtn.classList.remove('copied');
+            }, 2000);
+        }).catch(() => alert('Failed to copy address. Please select and copy manually.'));
+    };
+
+    function showStatus(message, type) {
+        const statusDiv = document.getElementById('statusMessage');
+        statusDiv.className = `status-message ${type}`;
+        statusDiv.innerHTML = message;
+        statusDiv.style.display = 'block';
+        setTimeout(() => {
+            if (type !== 'pending') statusDiv.style.display = 'none';
+        }, 8000);
+    }
+
+    function getActiveWalletInfo() {
+        const activeTab = document.querySelector('.tab-btn.active');
+        if (!activeTab) return null;
+        const network = activeTab.dataset.network;
+        const wallet = currentWallets.find(w => w.network === network);
+        if (!wallet) return null;
+        const cryptoName = getCryptoDisplayName(wallet.crypto, wallet.network);
+        return {
+            network: wallet.network,
+            crypto: cryptoName,
+            address: wallet.address
         };
-    });
-    
-    // Submit deposit request
-    document.getElementById('submitDepositBtn').onclick = async () => {
-        const amount = parseFloat(document.getElementById('depositAmount').value);
-        const statusBox = document.getElementById('statusBox');
+    }
+
+    async function submitDepositRequest() {
+        let amount = parseFloat(document.getElementById('depositAmount').value);
+        if (isNaN(amount)) {
+            showStatus('Please enter a valid amount', 'error');
+            return;
+        }
+        amount = Math.round(amount * 100) / 100;
+        if (amount < 50) {
+            showStatus('Minimum deposit is $50 USD', 'error');
+            return;
+        }
         
-        if (!amount || amount < 50) {
-            alert('Minimum deposit amount is $50 USD');
+        const walletInfo = getActiveWalletInfo();
+        if (!walletInfo || !walletInfo.address) {
+            showStatus('Please select a valid wallet address', 'error');
             return;
         }
         
         const submitBtn = document.getElementById('submitDepositBtn');
-        submitBtn.disabled = true;
         submitBtn.innerHTML = '<i class="fas fa-spinner fa-pulse"></i> Submitting...';
+        submitBtn.disabled = true;
         
         try {
             const response = await fetch(`${API_URL}/api/deposit/request`, {
@@ -484,30 +784,39 @@
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${token}`
                 },
-                body: JSON.stringify({ amount, network: currentNetwork })
+                body: JSON.stringify({
+                    amount: amount,
+                    network: walletInfo.network,
+                    crypto: walletInfo.crypto,
+                    walletAddress: walletInfo.address
+                })
             });
-            
             const data = await response.json();
-            
             if (data.success) {
-                statusBox.style.display = 'block';
+                showStatus(`✅ Deposit request submitted! Amount: $${amount.toFixed(2)} on ${walletInfo.crypto}. Status: Pending`, 'pending');
                 document.getElementById('depositAmount').value = '';
-                
+                submitBtn.innerHTML = '<i class="fas fa-check"></i> Request Submitted';
                 setTimeout(() => {
-                    statusBox.style.display = 'none';
-                }, 5000);
+                    submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Deposit Request';
+                    submitBtn.disabled = false;
+                }, 3000);
             } else {
-                alert(data.error || 'Request failed');
+                showStatus(data.error || 'Failed to submit deposit request', 'error');
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Deposit Request';
+                submitBtn.disabled = false;
             }
         } catch (error) {
-            alert('Error submitting request');
-        } finally {
-            submitBtn.disabled = false;
+            console.error('Error:', error);
+            showStatus('Error submitting deposit request. Please try again.', 'error');
             submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Deposit Request';
+            submitBtn.disabled = false;
         }
-    };
+    }
+
+    document.getElementById('submitDepositBtn').onclick = submitDepositRequest;
     
-    loadWallets();
+    // Check KYC first
+    checkKYCStatus();
 </script>
 </body>
 </html>
